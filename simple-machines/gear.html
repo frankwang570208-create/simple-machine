@@ -134,6 +134,15 @@ html.embed nav{margin-top:4px}
 .sz button small{display:block;font-size:12px;font-weight:700}
 .preds.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .plabel{font-size:15px;font-weight:700;margin:6px 0 4px}
+.modes.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.szs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.szs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;font-weight:900;font-size:16px;line-height:1.2;min-height:96px}
+.szs button svg{width:64px;height:36px}
+.szs button small{font-weight:400;font-size:13px}
+.szs button:disabled{opacity:.35;cursor:not-allowed}
+.adv{margin-top:8px;border:2px dashed var(--line);border-radius:14px;padding:6px 10px}
+.adv summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.adv .modes{grid-template-columns:1fr;margin-top:6px}
 </style>
 </head>
 <body>
@@ -141,7 +150,7 @@ html.embed nav{margin-top:4px}
   <div class="wrap">
     <div>
       <h1>齒輪實驗室</h1>
-      <p>選傳動方式和輪子 → 先預測 → 轉動主動輪 → 數數紅點轉了幾圈</p>
+      <p>選大小 → 選齒輪咬合、鏈條或皮帶 → 預測轉向和快慢 → 轉動驗證</p>
     </div>
     <nav role="tablist" id="tabs">
       <button role="tab" data-t="free" aria-selected="true">自由探索</button>
@@ -178,17 +187,17 @@ html.embed nav{margin-top:4px}
 
   <div class="panel">
     <div>
-      <h2>① 選傳動方式</h2>
-      <div class="modes" id="modes">
-        <button data-m="gear">齒輪咬合<small>齒和齒直接卡住</small></button>
-        <button data-m="chain">鏈條<small>像腳踏車</small></button>
-        <button data-m="belt">皮帶<small>不交叉</small></button>
-        <button data-m="cross">交叉皮帶<small>皮帶繞成 X</small></button>
-      </div>
+      <h2>① 選大小</h2>
+      <div class="szs" id="szs"></div>
     </div>
     <div>
-      <h2>② 選輪子</h2>
-      <div id="sizes"></div>
+      <h2>② 選怎麼帶動</h2>
+      <div class="modes three" id="modes">
+        <button data-m="gear">齒輪咬合<small>齒和齒直接卡住</small></button>
+        <button data-m="chain">鏈條<small>像腳踏車</small></button>
+        <button data-m="belt">皮帶<small>像履帶、輸送帶</small></button>
+      </div>
+      <details class="adv" id="adv"><summary>進階：中間齒輪、交叉皮帶、轉幾圈</summary><div id="advBox"></div></details>
     </div>
     <div>
       <h2>③ 先預測：被動輪會怎麼轉？</h2>
@@ -197,7 +206,7 @@ html.embed nav{margin-top:4px}
         <button data-p="same" aria-pressed="false">和主動輪<br>同方向</button>
         <button data-p="opp" aria-pressed="false">和主動輪<br>相反方向</button>
       </div>
-      <div class="plabel">轉的快慢（圈數）</div>
+      <div class="plabel">轉的快慢（看紅點轉幾圈）</div>
       <div class="preds" id="pspd">
         <button data-p="fast" aria-pressed="false">比較快<small>圈數比較多</small></button>
         <button data-p="eq" aria-pressed="false">一樣快<small>圈數一樣</small></button>
@@ -209,7 +218,7 @@ html.embed nav{margin-top:4px}
       <button id="go" disabled>轉動主動輪，看結果！</button>
       <button id="again" hidden style="margin-top:8px;width:100%">再試一次（停下來、重新預測）</button>
     </div>
-    <div id="msg">先選傳動方式和輪子，再做預測。</div>
+    <div id="msg">先選大小和帶動方式，再預測轉向和快慢。</div>
     <div class="row">
       <button class="ghost" id="clear">全部重設</button>
       <label class="tog"><input type="checkbox" id="calc">顯示「齒數 × 圈數」提示</label>
@@ -246,45 +255,27 @@ const DIRN={same:'和主動輪同方向',opp:'和主動輪相反方向'};
 const SPN={fast:'比主動輪轉得快',eq:'和主動輪一樣快',slow:'比主動輪轉得慢'};
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 
-/* ===== 隨機闖關：每題用窮舉確認有解 ===== */
-function sols(tk){
-  let n=0;
-  for(const m of tk.modes)for(const a of (tk.a?[tk.a]:S))for(const b of S)for(const mid of (m==='gear'?[0,...S]:[0])){
-    if(tk.t*a*tk.gd!==tk.gn*b)continue;
-    if(tk.dir&&dirOf(m,mid)!==tk.dir)continue;
-    n++;
-  }
-  return n;
-}
+/* ===== 隨機闖關：選大小和帶動方式，達成轉向和快慢 ===== */
+const SZ={big:[4,2],small:[2,4],eq:[3,3]},SZSP={big:'fast',small:'slow',eq:'eq'};
+const SZN={big:'大的帶動小的',small:'小的帶動大的',eq:'一樣大'};
+const wd=m=>toothy(m)?'齒輪':'輪子';
+const DIRW={same:'和主動輪同方向',opp:'和主動輪相反方向'},SPW={fast:'比主動輪快',eq:'和主動輪一樣快',slow:'比主動輪慢'};
 function genTask(lv){
-  for(let k=0;k<1000;k++){
-    const a=rnd(S),b=rnd(S);let tk;
-    if(lv===0){if(a%b||a===b)continue;tk={modes:['gear'],a,t:1}}
-    else if(lv===1){if(a%b||a===b)continue;tk={modes:['chain'],a,t:1}}
-    else if(lv===2){if(a>=b)continue;tk={modes:['chain'],a,t:1}}
-    else if(lv===3){tk={modes:['gear'],a,t:1,dir:'same'}}
-    else if(lv===4){if(a===b)continue;tk={modes:['belt','cross'],a,t:1,dir:'opp'}}
-    else{const t=rnd([2,3]);if((t*a)%b===0&&Math.random()<.7)continue;tk={modes:['gear','chain','belt','cross'],a:0,t,dir:rnd(['same','opp'])};tk.aa=a}
-    const A=tk.a||tk.aa,g=gcd(tk.t*A,b);tk.gn=tk.t*A/g;tk.gd=b/g;
-    if(!sols(tk))continue;
-    const G=fr(tk.gn,tk.gd);
-    tk.text=[
-      `齒輪直接咬合。主動輪是 <b>${A*10} 齒</b>（已裝好），轉 1 圈。<b>選一個被動輪，讓被動輪轉 ${G} 圈。</b>`,
-      `腳踏車用鏈條。踏板的齒輪（主動輪）是 <b>${A*10} 齒</b>（已裝好），踩 1 圈。<b>後輪的齒輪（被動輪）要選幾齒，後輪才會轉 ${G} 圈？</b>`,
-      `要騎上坡，後輪轉慢一點比較省力。踏板齒輪 <b>${A*10} 齒</b>（已裝好）踩 1 圈，<b>選後輪的齒輪，讓後輪只轉 ${G} 圈。</b>`,
-      `只能用齒輪咬合。主動輪 <b>${A*10} 齒</b>（已裝好）轉 1 圈，<b>讓被動輪轉 ${G} 圈，而且和主動輪轉同一個方向。</b>`,
-      `只能用皮帶。主動輪 <b>半徑 ${A} 格</b>（已裝好）轉 1 圈，<b>讓被動輪轉 ${G} 圈，而且轉的方向和主動輪相反。</b>`,
-      `挑戰關！主動輪轉 <b>${tk.t} 圈</b>，<b>讓被動輪轉 ${G} 圈，方向和主動輪${tk.dir==='same'?'相同':'相反'}。</b>傳動方式和輪子都由你選。`
-    ][lv];
-    return tk;
-  }
+  const tk={};
+  if(lv===0){tk.modes=['gear'];tk.spd=rnd(['fast','slow']);tk.text=`只能用<b>齒輪直接咬合</b>。選齒輪大小，讓被動輪轉得<b>${SPW[tk.spd]}</b>。`}
+  else if(lv===1){tk.modes=['chain'];tk.spd=rnd(['fast','slow']);tk.text=tk.spd==='slow'?`騎腳踏車<b>上坡</b>，想踩得省力，後輪要轉得<b>比踏板慢</b>。用<b>鏈條</b>，選踏板齒輪和後輪齒輪的大小。`:`在平路想騎得快，後輪要轉得<b>比踏板快</b>。用<b>鏈條</b>，選踏板齒輪和後輪齒輪的大小。`}
+  else if(lv===2){tk.modes=['belt'];tk.spd=rnd(['fast','eq','slow']);tk.text=`只能用<b>皮帶</b>。選輪子大小，讓被動輪轉得<b>${SPW[tk.spd]}</b>。`}
+  else if(lv<5){tk.modes=['gear','chain','belt'];tk.dir=rnd(['same','opp']);tk.spd=rnd(['fast','eq','slow']);tk.text=`大小和帶動方式都由你選：讓被動輪<b>${DIRW[tk.dir]}</b>轉，而且轉得<b>${SPW[tk.spd]}</b>。`}
+  else if(Math.random()<.5){tk.modes=['gear'];tk.dir='same';tk.spd=rnd(['fast','eq','slow']);tk.text=`挑戰關！只能用<b>齒輪咬合</b>，卻要讓被動輪<b>和主動輪同方向</b>轉，而且轉得<b>${SPW[tk.spd]}</b>。提示：打開下面的「進階」。`}
+  else{tk.modes=['belt','cross'];tk.dir='opp';tk.spd=rnd(['fast','eq','slow']);tk.text=`挑戰關！只能用<b>皮帶</b>，卻要讓被動輪<b>和主動輪相反方向</b>轉，而且轉得<b>${SPW[tk.spd]}</b>。提示：打開下面的「進階」。`}
+  return tk;
 }
 let TASKS=[];
-const newSet=()=>{TASKS=[0,1,2,3,4,5].map(genTask)};
+const newSet=()=>{TASKS=[0,1,2,3,4,5].map(genTask);while(TASKS[4].dir===TASKS[3].dir&&TASKS[4].spd===TASKS[3].spd)TASKS[4]=genTask(4)};
 newSet();
 
 /* ===== 狀態 ===== */
-const DEF={mode:'gear',a:4,b:2,mid:0,t:1};
+const DEF={mode:'gear',sz:'big',a:4,b:2,mid:0,t:1};
 let cfg={...DEF},mode='free',ti=0,done=new Set();
 let pDir=null,pSpd=null,state='ready',th=0,thEnd=0,spd=0,last=0,showCalc=false,res=null;
 const records=[];
@@ -425,19 +416,19 @@ function frame(now){
 function sizeRow(lab,key,opts){
   const tk=mode==='task'?TASKS[ti]:null;
   return `<div class="sz${opts.length>4?' five':''}"><b>${lab}</b>`+opts.map(([v,t,sm])=>{
-    let dis=state!=='ready';
-    if(tk&&key==='a'&&tk.a&&v!==tk.a)dis=true;
-    if(tk&&key==='t'&&v!==tk.t)dis=true;
+    let dis=state!=='ready'||(key==='mid'&&(cfg.mode!=='gear'));
     return `<button data-k="${key}" data-v="${v}" aria-pressed="${cfg[key]===v}" ${dis?'disabled':''}>${t}${sm?`<small>${sm}</small>`:''}</button>`}).join('')+`</div>`;
 }
 function refresh(){
   const m=cfg.mode,tk=mode==='task'?TASKS[ti]:null;
-  document.querySelectorAll('#modes button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===m);b.disabled=state!=='ready'||(tk&&!tk.modes.includes(b.dataset.m))});
-  const so=S.map(s=>toothy(m)?[s,`${s*10}`,'齒']:[s,`${s}`,'格']);
-  $('#sizes').innerHTML=sizeRow(m==='chain'?'踏板齒輪':'主動輪','a',so)+
-    (m==='gear'?sizeRow('中間齒輪','mid',[[0,'不加'],...so]):'')+
-    sizeRow(m==='chain'?'後輪齒輪':'被動輪','b',so)+
-    sizeRow('主動輪轉','t',[[1,'1','圈'],[2,'2','圈'],[3,'3','圈']]);
+  document.querySelectorAll('#v-lab [data-m]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===m);b.disabled=state!=='ready'||(tk&&!tk.modes.includes(b.dataset.m))});
+  const w=wd(m);
+  $('#szs').innerHTML=['big','small','eq'].map(k=>{const[a,b]=SZ[k],ra=a*4+2,rb=b*4+2;
+    const lab={big:`大${w}帶小${w}`,small:`小${w}帶大${w}`,eq:`兩個一樣大`}[k];
+    const sm=toothy(m)?`${a*10} 齒 → ${b*10} 齒`:`半徑 ${a} 格 → ${b} 格`;
+    return `<button data-sz="${k}" aria-pressed="${cfg.sz===k}" ${state!=='ready'?'disabled':''}><svg viewBox="0 0 70 40" aria-hidden="true"><circle cx="${4+ra}" cy="20" r="${ra}" fill="#f4a259" stroke="#8a4b12" stroke-width="1.5"/><circle cx="${66-rb}" cy="20" r="${rb}" fill="#9aa2ff" stroke="#2a3399" stroke-width="1.5"/></svg>${lab}<small>${sm}</small></button>`}).join('');
+  const crossB=`<div class="modes"><button data-m="cross" aria-pressed="${m==='cross'}" ${state!=='ready'||(tk&&!tk.modes.includes('cross'))?'disabled':''}>交叉皮帶<small>皮帶繞成 X</small></button></div>`;
+  $('#advBox').innerHTML=sizeRow('中間齒輪','mid',[[0,'不加'],[2,'加一個','20 齒']])+crossB+sizeRow('主動輪轉','t',[[1,'1','圈'],[2,'2','圈'],[3,'3','圈']]);
   document.querySelectorAll('#pdir button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pDir));
   document.querySelectorAll('#pspd button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pSpd));
   $('#go').disabled=state!=='ready'||!pDir||!pSpd;
@@ -466,12 +457,17 @@ function reset(){state='ready';th=0;pDir=null;pSpd=null;res=null}
 function changed(t){reset();build();refresh();say(t||'器材換好了，先做預測。')}
 function goTask(i){
   ti=i;const tk=TASKS[ti];
-  cfg={mode:tk.modes[0],a:tk.a||2,mid:0,t:tk.t,b:2};
-  const bad=S.filter(s=>tk.t*cfg.a*tk.gd!==tk.gn*s);cfg.b=bad.includes(cfg.a)?cfg.a:bad[0]||1;
-  changed('看任務卡，選好器材再預測。');
+  const sz=['eq','big','small'].find(k=>SZSP[k]!==tk.spd);
+  cfg={mode:tk.modes[0],sz,a:SZ[sz][0],b:SZ[sz][1],mid:0,t:1};
+  if(ti===TASKS.length-1)$('#adv').open=true;
+  changed('看任務卡，選好大小和帶動方式，再預測。');
 }
-$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg.mode=b.dataset.m;if(cfg.mode!=='gear')cfg.mid=0;changed(`換成${MODES[cfg.mode]}了，先做預測。`)});
-$('#sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg[b.dataset.k]=+b.dataset.v;changed()});
+document.querySelector('#v-lab .panel').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.m){cfg.mode=b.dataset.m;if(cfg.mode!=='gear')cfg.mid=0;changed(`換成${MODES[cfg.mode]}了，先做預測。`)}
+  else if(b.dataset.sz){cfg.sz=b.dataset.sz;[cfg.a,cfg.b]=SZ[cfg.sz];changed()}
+  else if(b.dataset.k){cfg[b.dataset.k]=+b.dataset.v;changed()}
+});
 $('#pdir').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||state!=='ready')return;pDir=b.dataset.p;refresh();say(pSpd?'預測好了！按「轉動主動輪」驗證看看。':'再預測一下快慢。')});
 $('#pspd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||state!=='ready')return;pSpd=b.dataset.p;refresh();say(pDir?'預測好了！按「轉動主動輪」驗證看看。':'再預測一下方向。')});
 $('#go').onclick=()=>{
@@ -484,24 +480,23 @@ $('#go').onclick=()=>{
 function finish(){
   state='done';draw();
   const okD=pDir===res.dir,okS=pSpd===res.spd,ok=okD&&okS,m=cfg.mode,G2=fr(cfg.t*cfg.a,cfg.b);
-  records.push({n:records.length+1,mode:mode==='task'?`闖關${ti+1}`:'自由',how:MODES[m]+(m==='gear'&&cfg.mid?'＋中間齒輪':''),
+  records.push({n:records.length+1,mode:mode==='task'?`闖關${ti+1}`:'自由',how:MODES[m]+(m==='gear'&&cfg.mid?'＋中間齒輪':'')+'・'+SZN[cfg.sz],
     A:`${unit(m,cfg.a)}，轉 ${cfg.t} 圈`,B:`${unit(m,cfg.b)}，轉 ${G2} 圈`,cmp:`${uN(m,cfg.a)}×${cfg.t} ＝ ${uN(m,cfg.b)}×${G2}`,
     a:cfg.a,b:cfg.b,t:cfg.t,res:DIRN[res.dir]+'，'+SPN[res.spd],pred:DIRN[pDir]+'，'+SPN[pSpd],ok,dir:res.dir,m});
   let t=(okD?'方向預測正確':'方向和你的預測不一樣')+'；'+(okS?'快慢預測正確':'快慢和你的預測不一樣')+`。結果：被動輪${DIRN[res.dir]}，轉了 ${G2} 圈（${SPN[res.spd]}）。`;
   let c=ok?'ok':'no';
   if(mode==='task'){
-    const tk=TASKS[ti],gotN=cfg.t*cfg.a*tk.gd,want=tk.gn*cfg.b;
+    const tk=TASKS[ti];
     let bad='';
-    if(tk.dir&&res.dir!==tk.dir)bad=tk.dir==='same'?(m==='gear'?' 方向不對：兩個齒輪直接咬合會轉相反方向。想一想，中間再加點什麼，方向會不會改變？':' 方向不對，想想看哪一種方式會讓兩個輪子轉同方向。'):(m==='belt'?' 方向不對：皮帶照這樣繞，兩個輪子轉同方向。皮帶有沒有別的繞法？':' 方向不對，想想看哪一種方式會讓兩個輪子轉相反方向。');
-    else if(gotN>want)bad=' 被動輪轉太多圈了：被動輪換大一點，它就會轉得慢一點。';
-    else if(gotN<want)bad=' 被動輪轉太少圈了：被動輪換小一點試試。';
+    if(tk.dir&&res.dir!==tk.dir)bad=tk.dir==='same'?(m==='gear'?' 方向不對：兩個齒輪直接咬合會轉相反方向。打開「進階」，中間加一個齒輪試試看。':' 方向不對，想想看哪一種帶動方式會讓兩個輪子轉同方向。'):(m==='belt'?' 方向不對：皮帶照這樣繞，兩個輪子轉同方向。打開「進階」，皮帶有沒有別的繞法？':' 方向不對，想想看哪一種帶動方式會讓兩個輪子轉相反方向。');
+    else if(res.spd!==tk.spd)bad=tk.spd==='fast'?' 被動輪還不夠快：想一想，大的帶動小的，還是小的帶動大的，被動輪轉得快？':tk.spd==='slow'?' 被動輪還不夠慢：被動輪換成大的試試看。':' 要一樣快，兩個輪子的大小要怎麼選？';
     if(!bad){done.add(ti);t+=done.size===TASKS.length?' 全部關卡完成，太厲害了！':ti<TASKS.length-1?' 過關！按「下一關」繼續。':' 過關！';c='ok';party()}
     else{t+=bad;c='no'}
   }else if(ok)party(20);
   say(t,c);refresh();drawRec();drawRule();
 }
 $('#again').onclick=()=>{reset();draw();refresh();say('停下來了。可以換器材，重新預測再試一次。')};
-$('#clear').onclick=()=>{if(mode==='task'){goTask(ti);return}cfg={...DEF};changed('全部重設好了：40 齒帶動 20 齒，先做預測。')};
+$('#clear').onclick=()=>{if(mode==='task'){goTask(ti);return}cfg={...DEF};changed('全部重設好了：大齒輪帶動小齒輪，先做預測。')};
 $('#calc').onchange=e=>{showCalc=e.target.checked;refresh()};
 function party(n=60){
   if(reduce)return;
@@ -573,13 +568,13 @@ $('#tabs').addEventListener('click',e=>{
   const t=b.dataset.t;
   document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
   $('#v-lab').hidden=!(t==='free'||t==='task');$('#v-rec').hidden=t!=='rec';$('#v-rule').hidden=t!=='rule';
-  if(t==='free'&&mode!=='free'){mode='free';cfg={...DEF};changed('自由探索：選傳動方式和輪子，再做預測。')}
+  if(t==='free'&&mode!=='free'){mode='free';cfg={...DEF};changed('自由探索：選大小和帶動方式，再做預測。')}
   if(t==='task'&&mode!=='task'){mode='task';goTask(ti)}
   drawRec();drawRule();
 });
 
 build();refresh();drawRec();drawRule();requestAnimationFrame(t=>{last=t;frame(t)});
-window.__gear={genTask,sols,fr,dirOf,rots,layout,cfg:()=>cfg};
+window.__gear={genTask,fr,dirOf,rots,layout,cfg:()=>cfg};
 }
 </script>
 <script>
@@ -635,6 +630,9 @@ th{background:light-dark(#d8f2e1,#1f3a2b);color:var(--gdeep)}
 .sz button:disabled{background:#efeee6;box-shadow:none}
 .sz button[aria-pressed=true]:disabled{opacity:1;background:var(--pk);box-shadow:inset 0 0 0 3px var(--pkD)}
 .modes button[aria-pressed=true]:disabled{opacity:1}
+.szs button{background:var(--lemon);color:var(--bink);box-shadow:inset 0 0 0 2px var(--lemonD)}
+.szs button[aria-pressed=true]{background:var(--pk);color:var(--bink);box-shadow:inset 0 0 0 3px var(--pkD)}
+.szs button[aria-pressed=true]:disabled{opacity:1}
 </style>
 </body>
 </html>
