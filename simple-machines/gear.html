@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>齒輪實驗室</title>
+<meta name="claude:search" content="國小自然科齒輪與傳動互動模擬實驗：齒輪咬合、鏈條、皮帶與交叉皮帶，選主動輪和被動輪的齒數，先預測方向和快慢，再轉動主動輪數紅點轉幾圈。含六關隨機闖關、記錄表與歸納提問。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf4,#14161f);--ink:light-dark(#1d2433,#eef1f8);--card:light-dark(#ffffff,#1f2330);--line:light-dark(#e6e1cf,#343a4d);--sun:#ffd23f;--pink:#ff4f81;--blue:#2a7ff4;--green:#27b36a;--wheel:#5b6cff;--axle:#e8742c;--mute:light-dark(#5b6477,#aab2c5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--sun);color:#1d2433}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-block:18px 0}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:900}
+header p{margin:4px 0 0;font-weight:700}
+/* 實驗頁內頁籤：細的一條分段切換，和總頁大按鈕分出層次 */
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:4px;margin:10px 0 12px;flex:1 1 420px;max-width:620px;background:light-dark(#fff,#1f2330);border:2px solid light-dark(#e2bf3a,#343a4d);border-radius:999px}
+nav button{--c:#1d5bc4;font-weight:700;font-size:16px;min-height:42px;padding:4px 6px;border-radius:999px;background:transparent;color:var(--c);white-space:nowrap}
+nav button[data-t=free]{--c:#157a44}nav button[data-t=task]{--c:#c41f57}nav button[data-t=rec]{--c:#1d5bc4}nav button[data-t=rule]{--c:#7340c4}
+nav button[aria-selected=true]{background:var(--c);color:#fff;font-weight:900}
+@media(max-width:420px){nav button{font-size:14px;padding:4px 2px}}
+.lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding-block:16px}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.scene{background:linear-gradient(#bfe9ff,#ecf9ff 70%);border-radius:20px;overflow:hidden;position:relative;border:3px solid #9fd8f7}
+.scene svg{display:block;width:100%;height:auto;touch-action:none}
+.taskcard{background:#fff0f5;color:#1d2433;border:3px solid var(--pink);border-radius:16px;padding:12px 16px;margin-bottom:12px}
+.taskcard b{color:#d81b5c}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;font-size:15px}
+.legend span{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px}
+.legend i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.sums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sums div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700}
+.sums small{display:block;color:var(--mute);font-weight:400}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel h2{font-size:18px;margin:0 0 6px}
+.tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{touch-action:none;user-select:none;height:56px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#1d2433;box-shadow:inset 0 -6px 0 #0002}
+.chip.used{opacity:.2;pointer-events:none}
+.w10{background:#ffb703}.w20{background:#4cc9f0}.w30{background:#ff6b9a}
+.preds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.preds button{background:light-dark(#eef3ff,#2a3042);color:var(--ink);font-weight:700;padding:8px 4px;line-height:1.25}
+.preds button small{display:block;font-weight:400;font-size:13px}
+.preds button[aria-pressed=true]{background:var(--blue);color:#fff}
+#go{background:var(--pink);color:#fff;font-weight:900;font-size:18px;width:100%}
+#go:disabled{background:#c9c3cf;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:light-dark(#eef3ff,#2a3042);color:var(--ink)}
+#msg{border-radius:14px;padding:10px 14px;font-weight:700;background:light-dark(#fff8d6,#3a3420);min-height:48px}
+#msg.ok{background:#d8f7e6;color:#0d5c33}#msg.no{background:#ffe3ea;color:#a3123f}
+label.tog{display:flex;gap:8px;align-items:center;font-size:15px}
+label.tog input{width:22px;height:22px}
+.ghostw{position:fixed;pointer-events:none;z-index:9;min-width:56px;height:46px;padding:0 10px;border-radius:10px;display:grid;place-items:center;font-weight:900;color:#1d2433;transform:translate(-50%,-140%);box-shadow:0 6px 16px #0004;white-space:nowrap}
+.chip.sel{outline:4px solid var(--blue);outline-offset:3px;transform:translateY(-3px)}
+.holes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:520px){.holes{grid-template-columns:1fr}}
+.hg{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px}
+.hg b{display:block;font-size:14px;margin-bottom:4px}
+.hb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hb button{padding:4px 0;font-size:22px;font-weight:900;color:#1d2433;position:relative;min-height:52px;line-height:1.1}
+.hb button span{display:block;font-size:14px;font-weight:700}
+.hb button.ax{background:#ffd7b8}.hb button.wh{background:#d7dbff}
+.hb button small{position:absolute;right:4px;top:2px;font-size:12px;color:var(--pink)}
+.hb button:disabled{opacity:.35;cursor:not-allowed}
+.holes.armed .hb button:not(:disabled){background:var(--blue);color:#fff;animation:pulse 1s infinite alternate}
+.holes.armed .hb button small{color:#fff}
+@keyframes pulse{to{transform:scale(1.06)}}
+#off{background:var(--pink);color:#fff}
+.confetti{position:fixed;width:10px;height:14px;top:-20px;z-index:20;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.view{padding-block:16px 40px}
+.view h2{font-size:26px;margin:0 0 6px}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--sun);color:#1d2433}
+td.bal{color:var(--green);font-weight:900}
+.empty{padding:24px;background:var(--card);border-radius:14px;border:2px dashed var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.qs{display:grid;gap:16px;max-width:820px}
+.q{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.q h3{margin:0 0 10px;font-size:18px}
+.opts{display:grid;gap:8px}
+.opts button{background:light-dark(#eef3ff,#2a3042);color:var(--ink);text-align:left}
+.opts button.right{background:#d8f7e6;color:#0d5c33;font-weight:700}
+.opts button.wrong{background:#ffe3ea;color:#a3123f}
+.fb{margin-top:10px;font-weight:700}
+.terms{background:#e9f7ff;color:#1d2433;border-radius:18px;padding:16px;border:3px solid #9fd8f7}
+.terms b{color:#1259c3}
+.lock{padding:16px;border-radius:18px;background:light-dark(#fff8d6,#3a3420);font-weight:700}
+footer{color:var(--mute);font-size:14px;padding-block:8px 24px}
+.scene{overflow:auto!important;-webkit-overflow-scrolling:touch}
+.scene.zoomed{max-height:78vh}
+.scene svg{max-width:none;touch-action:pinch-zoom!important}
+.zoombar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-weight:700}
+.zoombar button{background:#2a7ff4;color:#fff;font-weight:900;min-width:52px}
+.zoombar button:disabled{background:#c9c3cf;cursor:not-allowed}
+.zoombar #zreset{background:light-dark(#eef3ff,#2a3042);color:var(--ink)}
+.zoombar b{min-width:3.5em;text-align:center}
+.zoombar small{color:var(--mute);font-weight:400}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>try{if(parent!==window&&parent.document.getElementById('frames'))document.documentElement.classList.add('embed')}catch(e){}</script>
+<style>
+/* 在簡單機械總頁裡打開時：藏起實驗室大標題，只留四個小頁籤 */
+html.embed header .wrap>div:first-child{display:none}
+html.embed header .wrap{padding-block:8px 0}
+html.embed nav{margin-top:4px}
+/* 1 倍時器材圖不超過畫面高度（放大後不限制） */
+.scene:not(.zoomed) svg{max-height:calc(100vh - 90px)}
+/* 「全部取下」做得明顯 */
+#clear{background:#f25c05;color:#fff;font-weight:900;font-size:18px;min-height:52px;padding:8px 22px;box-shadow:0 4px 0 #a83f00;display:inline-flex;align-items:center;gap:8px}
+#clear::before{content:"✖";font-size:20px}
+#clear:active{transform:translateY(3px);box-shadow:0 1px 0 #a83f00}
+</style>
+<style>
+/* 齒輪頁專用 */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.modes button{font-weight:900;font-size:17px;line-height:1.2;padding:6px 4px}
+.modes button small{display:block;font-weight:400;font-size:13px}
+.modes button:disabled,.sz button:disabled{opacity:.35;cursor:not-allowed}
+.sz{display:grid;grid-template-columns:4.6em repeat(4,minmax(0,1fr));gap:6px;align-items:center;margin-top:6px}
+.sz.five{grid-template-columns:4.6em repeat(5,minmax(0,1fr))}
+.sz>b{font-size:15px;line-height:1.2}
+.sz button{padding:4px 2px;font-weight:900;font-size:16px;min-height:48px;line-height:1.15}
+.sz button small{display:block;font-size:12px;font-weight:700}
+.preds.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.plabel{font-size:15px;font-weight:700;margin:6px 0 4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>齒輪實驗室</h1>
+      <p>選傳動方式和輪子 → 先預測 → 轉動主動輪 → 數數紅點轉了幾圈</p>
+    </div>
+    <nav role="tablist" id="tabs">
+      <button role="tab" data-t="free" aria-selected="true">自由探索</button>
+      <button role="tab" data-t="task" aria-selected="false">任務闖關</button>
+      <button role="tab" data-t="rec" aria-selected="false">記錄表</button>
+      <button role="tab" data-t="rule" aria-selected="false">歸納規律</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="v-lab" class="lab">
+  <div>
+    <div class="taskcard" id="taskcard" hidden></div>
+    <div class="zoombar"><span>放大檢查：</span><button id="zout" aria-label="縮小">－</button><b id="zv">1 倍</b><button id="zin" aria-label="放大">＋</button><button id="zreset">還原</button><small>放大後可以滑動畫面，數清楚紅點轉了幾圈</small></div>
+    <div class="scene">
+      <svg id="svg" viewBox="0 0 1000 560" aria-label="齒輪與傳動：主動輪用手把轉動，經過齒輪、鏈條或皮帶帶動被動輪，每個輪子上有一個紅點可以數圈數">
+        <rect x="0" y="500" width="1000" height="60" fill="url(#gtable)"/>
+        <rect x="56" y="80" width="888" height="420" rx="22" fill="#fbecd0" stroke="#c99a5b" stroke-width="4"/>
+        <rect x="56" y="80" width="888" height="420" rx="22" fill="url(#peg)"/>
+        <g id="info"></g>
+        <g id="axles"></g>
+        <g id="wheels"></g>
+        <g id="belt"></g>
+        <g id="arrows"></g>
+        <g id="tags"></g>
+      </svg>
+    </div>
+    <div class="legend"><span><i style="background:#f4a259"></i>主動輪（手轉的）</span><span><i style="background:#8f98ff"></i>被動輪（被帶動的）</span><span><i style="background:#e63946"></i>紅點：用來數轉了幾圈</span></div>
+    <div class="sums">
+      <div id="sumL"></div><div id="sumR"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div>
+      <h2>① 選傳動方式</h2>
+      <div class="modes" id="modes">
+        <button data-m="gear">齒輪咬合<small>齒和齒直接卡住</small></button>
+        <button data-m="chain">鏈條<small>像腳踏車</small></button>
+        <button data-m="belt">皮帶<small>不交叉</small></button>
+        <button data-m="cross">交叉皮帶<small>皮帶繞成 X</small></button>
+      </div>
+    </div>
+    <div>
+      <h2>② 選輪子</h2>
+      <div id="sizes"></div>
+    </div>
+    <div>
+      <h2>③ 先預測：被動輪會怎麼轉？</h2>
+      <div class="plabel">轉的方向</div>
+      <div class="preds two" id="pdir">
+        <button data-p="same" aria-pressed="false">和主動輪<br>同方向</button>
+        <button data-p="opp" aria-pressed="false">和主動輪<br>相反方向</button>
+      </div>
+      <div class="plabel">轉的快慢（圈數）</div>
+      <div class="preds" id="pspd">
+        <button data-p="fast" aria-pressed="false">比較快<small>圈數比較多</small></button>
+        <button data-p="eq" aria-pressed="false">一樣快<small>圈數一樣</small></button>
+        <button data-p="slow" aria-pressed="false">比較慢<small>圈數比較少</small></button>
+      </div>
+    </div>
+    <div>
+      <h2>④ 驗證</h2>
+      <button id="go" disabled>轉動主動輪，看結果！</button>
+      <button id="again" hidden style="margin-top:8px;width:100%">再試一次（停下來、重新預測）</button>
+    </div>
+    <div id="msg">先選傳動方式和輪子，再做預測。</div>
+    <div class="row">
+      <button class="ghost" id="clear">全部重設</button>
+      <label class="tog"><input type="checkbox" id="calc">顯示「齒數 × 圈數」提示</label>
+    </div>
+  </div>
+</section>
+
+<section id="v-rec" class="view" hidden>
+  <h2>我的實驗記錄表</h2>
+  <p>每次轉動都會自動記下來。</p>
+  <div id="recBox"></div>
+</section>
+
+<section id="v-rule" class="view" hidden>
+  <h2>歸納規律：齒輪、鏈條和皮帶怎麼傳遞力？</h2>
+  <div id="ruleBox" class="qs"></div>
+</section>
+<footer>對應〈簡單機械〉齒輪、鏈條與皮帶的傳動｜學習內容 INb-III-4 力可藉由簡單機械傳遞</footer>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const svg=$('#svg'),NS='http://www.w3.org/2000/svg';
+const S=[1,2,3,4],PY=300,R=s=>s*30;
+const MODES={gear:'齒輪咬合',chain:'鏈條',belt:'皮帶',cross:'交叉皮帶'};
+const toothy=m=>m==='gear'||m==='chain';
+const unit=(m,s)=>toothy(m)?`${s*10} 齒`:`半徑 ${s} 格`;
+const uN=(m,s)=>toothy(m)?s*10:s;
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function fr(n,d){const g=gcd(n,d);n/=g;d/=g;if(d===1)return ''+n;const w=Math.floor(n/d),r=n%d;return (w?w+'又':'')+r+'/'+d}
+const dirOf=(m,mid)=>m==='gear'?(mid?'same':'opp'):m==='cross'?'opp':'same';
+const spdOf=(a,b)=>a>b?'fast':a<b?'slow':'eq';
+const DIRN={same:'和主動輪同方向',opp:'和主動輪相反方向'};
+const SPN={fast:'比主動輪轉得快',eq:'和主動輪一樣快',slow:'比主動輪轉得慢'};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ===== 隨機闖關：每題用窮舉確認有解 ===== */
+function sols(tk){
+  let n=0;
+  for(const m of tk.modes)for(const a of (tk.a?[tk.a]:S))for(const b of S)for(const mid of (m==='gear'?[0,...S]:[0])){
+    if(tk.t*a*tk.gd!==tk.gn*b)continue;
+    if(tk.dir&&dirOf(m,mid)!==tk.dir)continue;
+    n++;
+  }
+  return n;
+}
+function genTask(lv){
+  for(let k=0;k<1000;k++){
+    const a=rnd(S),b=rnd(S);let tk;
+    if(lv===0){if(a%b||a===b)continue;tk={modes:['gear'],a,t:1}}
+    else if(lv===1){if(a%b||a===b)continue;tk={modes:['chain'],a,t:1}}
+    else if(lv===2){if(a>=b)continue;tk={modes:['chain'],a,t:1}}
+    else if(lv===3){tk={modes:['gear'],a,t:1,dir:'same'}}
+    else if(lv===4){if(a===b)continue;tk={modes:['belt','cross'],a,t:1,dir:'opp'}}
+    else{const t=rnd([2,3]);if((t*a)%b===0&&Math.random()<.7)continue;tk={modes:['gear','chain','belt','cross'],a:0,t,dir:rnd(['same','opp'])};tk.aa=a}
+    const A=tk.a||tk.aa,g=gcd(tk.t*A,b);tk.gn=tk.t*A/g;tk.gd=b/g;
+    if(!sols(tk))continue;
+    const G=fr(tk.gn,tk.gd);
+    tk.text=[
+      `齒輪直接咬合。主動輪是 <b>${A*10} 齒</b>（已裝好），轉 1 圈。<b>選一個被動輪，讓被動輪轉 ${G} 圈。</b>`,
+      `腳踏車用鏈條。踏板的齒輪（主動輪）是 <b>${A*10} 齒</b>（已裝好），踩 1 圈。<b>後輪的齒輪（被動輪）要選幾齒，後輪才會轉 ${G} 圈？</b>`,
+      `要騎上坡，後輪轉慢一點比較省力。踏板齒輪 <b>${A*10} 齒</b>（已裝好）踩 1 圈，<b>選後輪的齒輪，讓後輪只轉 ${G} 圈。</b>`,
+      `只能用齒輪咬合。主動輪 <b>${A*10} 齒</b>（已裝好）轉 1 圈，<b>讓被動輪轉 ${G} 圈，而且和主動輪轉同一個方向。</b>`,
+      `只能用皮帶。主動輪 <b>半徑 ${A} 格</b>（已裝好）轉 1 圈，<b>讓被動輪轉 ${G} 圈，而且轉的方向和主動輪相反。</b>`,
+      `挑戰關！主動輪轉 <b>${tk.t} 圈</b>，<b>讓被動輪轉 ${G} 圈，方向和主動輪${tk.dir==='same'?'相同':'相反'}。</b>傳動方式和輪子都由你選。`
+    ][lv];
+    return tk;
+  }
+}
+let TASKS=[];
+const newSet=()=>{TASKS=[0,1,2,3,4,5].map(genTask)};
+newSet();
+
+/* ===== 狀態 ===== */
+const DEF={mode:'gear',a:4,b:2,mid:0,t:1};
+let cfg={...DEF},mode='free',ti=0,done=new Set();
+let pDir=null,pSpd=null,state='ready',th=0,thEnd=0,spd=0,last=0,showCalc=false,res=null;
+const records=[];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ===== 漸層 ===== */
+(function(){const dd=document.createElementNS(NS,'defs');
+ dd.innerHTML=
+  `<radialGradient id="gA"><stop offset="0" stop-color="#ffe7cf"/><stop offset=".65" stop-color="#f4a259"/><stop offset="1" stop-color="#c45f1a"/></radialGradient>`+
+  `<radialGradient id="gB"><stop offset="0" stop-color="#eef0ff"/><stop offset=".65" stop-color="#9aa2ff"/><stop offset="1" stop-color="#4f5ae0"/></radialGradient>`+
+  `<radialGradient id="gM"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#c9d1d6"/><stop offset="1" stop-color="#7d8a93"/></radialGradient>`+
+  `<radialGradient id="gpin" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#e0a800"/></radialGradient>`+
+  `<radialGradient id="gknob" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffd9a0"/><stop offset="1" stop-color="#8a5a2b"/></radialGradient>`+
+  `<linearGradient id="gtable" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b77d"/><stop offset="1" stop-color="#a8733c"/></linearGradient>`+
+  `<pattern id="peg" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="3.5" fill="#c99a5b" opacity=".45"/></pattern>`;
+ svg.prepend(dd)})();
+
+/* ===== 放大檢視 ===== */
+{
+const ZS=[1,1.5,2,3];let zi=0;const scn=svg.parentElement;
+function setZoom(i){
+  const b=svg.getBoundingClientRect(),cx=(scn.scrollLeft+scn.clientWidth/2)/b.width,cy=(scn.scrollTop+scn.clientHeight/2)/b.height;
+  zi=Math.max(0,Math.min(ZS.length-1,i));const z=ZS[zi];
+  svg.style.width=z*100+'%';scn.classList.toggle('zoomed',z>1);
+  svg.style.touchAction=z>1?'pan-x pan-y pinch-zoom':'pinch-zoom';
+  $('#zv').textContent=z+' 倍';
+  $('#zout').disabled=zi===0;$('#zin').disabled=zi===ZS.length-1;
+  const r=svg.getBoundingClientRect();scn.scrollLeft=cx*r.width-scn.clientWidth/2;scn.scrollTop=cy*r.height-scn.clientHeight/2;
+}
+$('#zin').onclick=()=>setZoom(zi+1);$('#zout').onclick=()=>setZoom(zi-1);$('#zreset').onclick=()=>setZoom(0);
+setZoom(0);
+}
+
+/* ===== 幾何 ===== */
+function layout(){
+  const m=cfg.mode,r1=R(cfg.a),r2=R(cfg.b);
+  if(m==='gear'){
+    const rm=cfg.mid?R(cfg.mid):0,W=2*r1+2*r2+2*rm;let x=500-W/2+r1;
+    const g=[{k:'a',s:cfg.a,x,r:r1}];
+    if(rm){x+=r1+rm;g.push({k:'m',s:cfg.mid,x,r:rm});x+=rm+r2}else x+=r1+r2;
+    g.push({k:'b',s:cfg.b,x,r:r2});return g;
+  }
+  return [{k:'a',s:cfg.a,x:270,r:r1},{k:'b',s:cfg.b,x:730,r:r2}];
+}
+/* 每個輪子的轉角（度，順時針為正）。齒輪咬合時加上相位，讓齒和齒卡在一起 */
+function rots(t1,G){
+  const out=[t1];
+  if(cfg.mode==='gear'){
+    for(let i=1;i<G.length;i++){const TA=G[i-1].s*10,TB=G[i].s*10;out.push(180-180/TB-out[i-1]*TA/TB)}
+  }else out.push((cfg.mode==='cross'?-1:1)*t1*cfg.a/cfg.b);
+  return out;
+}
+const P=(r,a)=>`${(r*Math.cos(a)).toFixed(1)},${(r*Math.sin(a)).toFixed(1)}`;
+function gearPath(T,r){
+  const ro=r+7,ri=r-8,hp=Math.PI/T;let d='';
+  for(let k=0;k<T;k++){const c=k*2*hp;d+=(k?'L':'M')+P(ri,c-hp)+'L'+P(ri,c-.55*hp)+'L'+P(ro,c-.28*hp)+'L'+P(ro,c+.28*hp)+'L'+P(ri,c+.55*hp)}
+  return d+'Z';
+}
+const FILL={a:'gA',b:'gB',m:'gM'},EDGE={a:'#8a4b12',b:'#2a3399',m:'#4b5961'},COLR={a:'#d9621a',b:'#4f5ae0',m:'#5f6d75'};
+const NAME=k=>cfg.mode==='chain'?{a:'踏板齒輪（主動輪）',b:'後輪齒輪（被動輪）'}[k]:{a:'主動輪（手轉）',b:'被動輪',m:'中間齒輪'}[k];
+const SHORT={a:'主動',b:'被動',m:'中間'};
+let G=[],BASE=[];
+function build(){
+  G=layout();BASE=rots(0,G);
+  const tooth=toothy(cfg.mode);
+  $('#axles').innerHTML=G.map(g=>`<circle cx="${g.x+8}" cy="${PY+10}" r="${g.r+(tooth?7:6)}" fill="rgba(0,0,0,.13)"/>`).join('');
+  $('#wheels').innerHTML=G.map((g,i)=>{
+    const r=g.r,base=BASE[i],dotA=(-90-base)*Math.PI/180,rd=Math.max(r-20,18);
+    let body=tooth?`<path d="${gearPath(g.s*10,r)}" fill="url(#${FILL[g.k]})" stroke="${EDGE[g.k]}" stroke-width="2.5" stroke-linejoin="round"/>`+
+        `<circle r="${r-14}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`
+      :`<circle r="${r+6}" fill="url(#${FILL[g.k]})" stroke="${EDGE[g.k]}" stroke-width="3"/><circle r="${r+1}" fill="none" stroke="${EDGE[g.k]}" stroke-opacity=".5" stroke-width="2"/><circle r="${r-10}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`;
+    if(r>=60){const n=r>=90?6:4;for(let k=0;k<n;k++){const a=k*2*Math.PI/n+Math.PI/n-base*Math.PI/180;body+=`<circle cx="${(r*.55*Math.cos(a)).toFixed(1)}" cy="${(r*.55*Math.sin(a)).toFixed(1)}" r="${(r*.14).toFixed(1)}" fill="#fff" fill-opacity=".4" stroke="${EDGE[g.k]}" stroke-opacity=".4" stroke-width="2"/>`}}
+    if(g.k==='a'){const ha=(90-base)*Math.PI/180,L=Math.max(r*.75,46);
+      body+=`<line x1="0" y1="0" x2="${(L*Math.cos(ha)).toFixed(1)}" y2="${(L*Math.sin(ha)).toFixed(1)}" stroke="#6e4520" stroke-width="10" stroke-linecap="round"/>`+
+            `<circle cx="${(L*Math.cos(ha)).toFixed(1)}" cy="${(L*Math.sin(ha)).toFixed(1)}" r="12" fill="url(#gknob)" stroke="#5e3a17" stroke-width="2"/>`}
+    body+=`<circle r="11" fill="url(#gpin)" stroke="#1d2433" stroke-width="2"/>`+
+          `<circle cx="${(rd*Math.cos(dotA)).toFixed(1)}" cy="${(rd*Math.sin(dotA)).toFixed(1)}" r="7" fill="#e63946" stroke="#fff" stroke-width="2"/>`;
+    return `<g id="w${i}" transform="translate(${g.x} ${PY}) rotate(${base})">${body}</g>`;
+  }).join('');
+  $('#tags').innerHTML=G.map(g=>`<text x="${g.x}" y="${PY+(g.r>=60?g.r*.55+8:g.r+40)}" text-anchor="middle" font-size="20" font-weight="900" fill="${COLR[g.k]}" stroke="#fff" stroke-width="5" paint-order="stroke">${SHORT[g.k]}</text>`).join('');
+  /* 上方資訊框 */
+  const boxes=[['a',70],['m',380],['b',690]].filter(([k])=>G.some(g=>g.k===k));
+  $('#info').innerHTML=boxes.map(([k,x])=>`<g><rect x="${x}" y="88" width="240" height="66" rx="12" fill="#fff" stroke="${COLR[k]}" stroke-width="3"/>`+
+    `<circle cx="${x+18}" cy="108" r="8" fill="${COLR[k]}"/><text x="${x+32}" y="114" font-size="18" font-weight="900" fill="#1d2433">${NAME(k)}</text>`+
+    `<text id="i${k}" x="${x+14}" y="142" font-size="18" font-weight="700" fill="#1d2433"></text></g>`).join('');
+  $('#belt').innerHTML=cfg.mode==='gear'?'':`<path id="bl0" d="" fill="none"/><path id="bl1" d="" fill="none"/>`;
+  if(cfg.mode!=='gear'){
+    const[g1,g2]=G,ch=cfg.mode==='chain',rr=ch?0:5,d=loop(g1.x,g1.r+rr,g2.x,g2.r+rr,cfg.mode==='cross');
+    const b0=$('#bl0'),b1=$('#bl1');b0.setAttribute('d',d);b1.setAttribute('d',d);
+    if(ch){b0.setAttribute('stroke','#3d3d46');b0.setAttribute('stroke-width','12');b1.setAttribute('stroke','#c9cdd6');b1.setAttribute('stroke-width','6');b1.setAttribute('stroke-dasharray','9 7')}
+    else{b0.setAttribute('stroke','#5a3b26');b0.setAttribute('stroke-width','11');b1.setAttribute('stroke','#e0b27a');b1.setAttribute('stroke-width','4');b1.setAttribute('stroke-dasharray','5 25')}
+    b0.setAttribute('stroke-linejoin','round');
+  }
+  draw();
+}
+function loop(x1,r1,x2,r2,cross){
+  const d=x2-x1,y=PY,f=v=>v.toFixed(1);
+  if(!cross){
+    const g=Math.acos((r2-r1)/d),c=Math.cos(g),s=Math.sin(g);
+    const L2=g>Math.PI/2?1:0,L1=g<Math.PI/2?1:0;
+    return `M${f(x1+r1*c)} ${f(y-r1*s)}L${f(x2+r2*c)} ${f(y-r2*s)}A${r2} ${r2} 0 ${L2} 1 ${f(x2+r2*c)} ${f(y+r2*s)}L${f(x1+r1*c)} ${f(y+r1*s)}A${r1} ${r1} 0 ${L1} 1 ${f(x1+r1*c)} ${f(y-r1*s)}Z`;
+  }
+  const g=Math.acos((r1+r2)/d),c=Math.cos(g),s=Math.sin(g);
+  return `M${f(x1+r1*c)} ${f(y-r1*s)}L${f(x2-r2*c)} ${f(y+r2*s)}A${r2} ${r2} 0 1 0 ${f(x2-r2*c)} ${f(y-r2*s)}L${f(x1+r1*c)} ${f(y+r1*s)}A${r1} ${r1} 0 1 1 ${f(x1+r1*c)} ${f(y-r1*s)}Z`;
+}
+function arrow(g,cw){
+  const r=g.r+(toothy(cfg.mode)?20:22),a0=(cw?-130:-50)*Math.PI/180,a1=(cw?-50:-130)*Math.PI/180,col=COLR[g.k];
+  const ex=g.x+r*Math.cos(a1),ey=PY+r*Math.sin(a1),ux=(cw?-1:1)*Math.sin(a1),uy=(cw?1:-1)*Math.cos(a1),nx=Math.cos(a1),ny=Math.sin(a1);
+  return `<path d="M${(g.x+r*Math.cos(a0)).toFixed(1)} ${(PY+r*Math.sin(a0)).toFixed(1)}A${r} ${r} 0 0 ${cw?1:0} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`+
+    `<polygon points="${(ex+ux*16).toFixed(1)},${(ey+uy*16).toFixed(1)} ${(ex+nx*11).toFixed(1)},${(ey+ny*11).toFixed(1)} ${(ex-nx*11).toFixed(1)},${(ey-ny*11).toFixed(1)}" fill="${col}"/>`;
+}
+function turnsTxt(k,i,cur){
+  const g=G[i];
+  if(k==='a')return `${unit(cfg.mode,g.s)}・${state==='ready'?'要轉':'轉了'} ${state==='spin'?(cur/360).toFixed(1):cfg.t} 圈`;
+  if(state==='ready')return `${unit(cfg.mode,g.s)}・轉幾圈？`;
+  if(state==='spin')return `${unit(cfg.mode,g.s)}・轉了約 ${(Math.abs(cur-BASE[i])/360).toFixed(1)} 圈`;
+  const n=cfg.t*cfg.a,d=g.s;return `${unit(cfg.mode,g.s)}・轉了 ${fr(n,d)} 圈`;
+}
+function draw(){
+  const rs=rots(th,G);
+  G.forEach((g,i)=>{const el=document.getElementById('w'+i);if(el)el.setAttribute('transform',`translate(${g.x} ${PY}) rotate(${rs[i].toFixed(2)})`);
+    const t=document.getElementById('i'+g.k);if(t)t.textContent=turnsTxt(g.k,i,g.k==='a'?th:rs[i])});
+  const b1=document.getElementById('bl1');
+  if(b1)b1.setAttribute('stroke-dashoffset',(-(th*Math.PI/180)*(G[0].r+(cfg.mode==='chain'?0:5))).toFixed(1));
+  $('#arrows').innerHTML=state==='ready'?'':G.map((g,i)=>arrow(g,i===0?true:(rots(1,G)[i]-BASE[i])>0)).join('');
+}
+function frame(now){
+  if(state==='spin'){
+    const dt=Math.min(.05,(now-last)/1000);
+    th=Math.min(thEnd,th+spd*dt);
+    draw();
+    if(th>=thEnd)finish();
+  }
+  last=now;requestAnimationFrame(frame);
+}
+
+/* ===== 介面 ===== */
+function sizeRow(lab,key,opts){
+  const tk=mode==='task'?TASKS[ti]:null;
+  return `<div class="sz${opts.length>4?' five':''}"><b>${lab}</b>`+opts.map(([v,t,sm])=>{
+    let dis=state!=='ready';
+    if(tk&&key==='a'&&tk.a&&v!==tk.a)dis=true;
+    if(tk&&key==='t'&&v!==tk.t)dis=true;
+    return `<button data-k="${key}" data-v="${v}" aria-pressed="${cfg[key]===v}" ${dis?'disabled':''}>${t}${sm?`<small>${sm}</small>`:''}</button>`}).join('')+`</div>`;
+}
+function refresh(){
+  const m=cfg.mode,tk=mode==='task'?TASKS[ti]:null;
+  document.querySelectorAll('#modes button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.m===m);b.disabled=state!=='ready'||(tk&&!tk.modes.includes(b.dataset.m))});
+  const so=S.map(s=>toothy(m)?[s,`${s*10}`,'齒']:[s,`${s}`,'格']);
+  $('#sizes').innerHTML=sizeRow(m==='chain'?'踏板齒輪':'主動輪','a',so)+
+    (m==='gear'?sizeRow('中間齒輪','mid',[[0,'不加'],...so]):'')+
+    sizeRow(m==='chain'?'後輪齒輪':'被動輪','b',so)+
+    sizeRow('主動輪轉','t',[[1,'1','圈'],[2,'2','圈'],[3,'3','圈']]);
+  document.querySelectorAll('#pdir button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pDir));
+  document.querySelectorAll('#pspd button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pSpd));
+  $('#go').disabled=state!=='ready'||!pDir||!pSpd;
+  $('#again').hidden=state==='ready';
+  const A=uN(m,cfg.a),B=uN(m,cfg.b),word=toothy(m)?'齒':'格（半徑）';
+  $('#sumL').innerHTML=`<small>${m==='chain'?'踏板齒輪':'主動輪'}</small>`+(showCalc?`${A} ${word} × ${cfg.t} 圈 ＝ ${A*cfg.t}`:`${unit(m,cfg.a)}，轉 ${cfg.t} 圈`);
+  $('#sumR').innerHTML=`<small>${m==='chain'?'後輪齒輪':'被動輪'}</small>`+(showCalc?`${B} ${word} × ？圈 ＝ ${A*cfg.t}`:(state==='done'?`${unit(m,cfg.b)}，轉了 ${fr(cfg.t*cfg.a,cfg.b)} 圈`:`${unit(m,cfg.b)}，轉幾圈？`));
+  const tc=$('#taskcard');
+  if(tk){
+    tc.hidden=false;
+    const all=done.size===TASKS.length,lst=ti===TASKS.length-1;
+    tc.innerHTML=`<div style="font-weight:900">第 ${ti+1} / ${TASKS.length} 關 ${done.has(ti)?'✔ 已完成':''}　已過關 ${done.size} 關</div><div>${tk.text}</div>`+
+     (all?`<div style="font-weight:900;color:#0d5c33;margin-top:6px">恭喜完成全部 ${TASKS.length} 關！可以重新挑戰，試試看別的組合。</div>`:'')+
+     `<div class="row" style="margin-top:8px"><button class="ghost" id="prev" ${ti?'':'disabled'}>上一關</button>`+
+     `<button class="ghost" id="redo">重做這一關</button><button class="ghost" id="swap">換一題</button>`+
+     (lst?'':`<button id="next" class="${done.has(ti)?'':'ghost'}">下一關</button>`)+
+     (all||lst?`<button id="restart">從第 1 關重新挑戰</button>`:'')+`</div>`;
+    $('#prev').onclick=()=>goTask(ti-1);$('#redo').onclick=()=>goTask(ti);
+    if($('#next'))$('#next').onclick=()=>goTask(ti+1);
+    $('#swap').onclick=()=>{TASKS[ti]=genTask(ti);done.delete(ti);goTask(ti);say('換了一題新的！')};
+    if($('#restart'))$('#restart').onclick=()=>{done.clear();newSet();goTask(0);say('六關都重新出題了，從第 1 關開始！')};
+  }else tc.hidden=true;
+}
+function say(t,c=''){const m=$('#msg');m.textContent=t;m.className=c}
+function reset(){state='ready';th=0;pDir=null;pSpd=null;res=null}
+function changed(t){reset();build();refresh();say(t||'器材換好了，先做預測。')}
+function goTask(i){
+  ti=i;const tk=TASKS[ti];
+  cfg={mode:tk.modes[0],a:tk.a||2,mid:0,t:tk.t,b:2};
+  const bad=S.filter(s=>tk.t*cfg.a*tk.gd!==tk.gn*s);cfg.b=bad.includes(cfg.a)?cfg.a:bad[0]||1;
+  changed('看任務卡，選好器材再預測。');
+}
+$('#modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg.mode=b.dataset.m;if(cfg.mode!=='gear')cfg.mid=0;changed(`換成${MODES[cfg.mode]}了，先做預測。`)});
+$('#sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;cfg[b.dataset.k]=+b.dataset.v;changed()});
+$('#pdir').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||state!=='ready')return;pDir=b.dataset.p;refresh();say(pSpd?'預測好了！按「轉動主動輪」驗證看看。':'再預測一下快慢。')});
+$('#pspd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||state!=='ready')return;pSpd=b.dataset.p;refresh();say(pDir?'預測好了！按「轉動主動輪」驗證看看。':'再預測一下方向。')});
+$('#go').onclick=()=>{
+  if(state!=='ready'||!pDir||!pSpd)return;
+  res={dir:dirOf(cfg.mode,cfg.mid),spd:spdOf(cfg.a,cfg.b)};
+  state='spin';th=0;thEnd=cfg.t*360;spd=thEnd/Math.min(2.4*cfg.t,5.5);
+  refresh();draw();say('轉動中……數數看，紅點轉了幾圈？');
+  if(reduce){th=thEnd;finish()}
+};
+function finish(){
+  state='done';draw();
+  const okD=pDir===res.dir,okS=pSpd===res.spd,ok=okD&&okS,m=cfg.mode,G2=fr(cfg.t*cfg.a,cfg.b);
+  records.push({n:records.length+1,mode:mode==='task'?`闖關${ti+1}`:'自由',how:MODES[m]+(m==='gear'&&cfg.mid?'＋中間齒輪':''),
+    A:`${unit(m,cfg.a)}，轉 ${cfg.t} 圈`,B:`${unit(m,cfg.b)}，轉 ${G2} 圈`,cmp:`${uN(m,cfg.a)}×${cfg.t} ＝ ${uN(m,cfg.b)}×${G2}`,
+    a:cfg.a,b:cfg.b,t:cfg.t,res:DIRN[res.dir]+'，'+SPN[res.spd],pred:DIRN[pDir]+'，'+SPN[pSpd],ok,dir:res.dir,m});
+  let t=(okD?'方向預測正確':'方向和你的預測不一樣')+'；'+(okS?'快慢預測正確':'快慢和你的預測不一樣')+`。結果：被動輪${DIRN[res.dir]}，轉了 ${G2} 圈（${SPN[res.spd]}）。`;
+  let c=ok?'ok':'no';
+  if(mode==='task'){
+    const tk=TASKS[ti],gotN=cfg.t*cfg.a*tk.gd,want=tk.gn*cfg.b;
+    let bad='';
+    if(tk.dir&&res.dir!==tk.dir)bad=tk.dir==='same'?(m==='gear'?' 方向不對：兩個齒輪直接咬合會轉相反方向。想一想，中間再加點什麼，方向會不會改變？':' 方向不對，想想看哪一種方式會讓兩個輪子轉同方向。'):(m==='belt'?' 方向不對：皮帶照這樣繞，兩個輪子轉同方向。皮帶有沒有別的繞法？':' 方向不對，想想看哪一種方式會讓兩個輪子轉相反方向。');
+    else if(gotN>want)bad=' 被動輪轉太多圈了：被動輪換大一點，它就會轉得慢一點。';
+    else if(gotN<want)bad=' 被動輪轉太少圈了：被動輪換小一點試試。';
+    if(!bad){done.add(ti);t+=done.size===TASKS.length?' 全部關卡完成，太厲害了！':ti<TASKS.length-1?' 過關！按「下一關」繼續。':' 過關！';c='ok';party()}
+    else{t+=bad;c='no'}
+  }else if(ok)party(20);
+  say(t,c);refresh();drawRec();drawRule();
+}
+$('#again').onclick=()=>{reset();draw();refresh();say('停下來了。可以換器材，重新預測再試一次。')};
+$('#clear').onclick=()=>{if(mode==='task'){goTask(ti);return}cfg={...DEF};changed('全部重設好了：40 齒帶動 20 齒，先做預測。')};
+$('#calc').onchange=e=>{showCalc=e.target.checked;refresh()};
+function party(n=60){
+  if(reduce)return;
+  const cs=['#ff4f81','#ffd23f','#4cc9f0','#27b36a','#7b86ff'];
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDelay=Math.random()*.4+'s';document.body.append(d);setTimeout(()=>d.remove(),2200)}
+}
+
+/* ===== 記錄表 ===== */
+const ans={};
+function drawRec(){
+  const b=$('#recBox');
+  if(!records.length){b.innerHTML='<div class="empty">還沒有紀錄。回到「自由探索」或「任務闖關」轉一次看看吧！</div>';return}
+  const nOk=records.filter(r=>r.ok).length,open=ans.q1===2;
+  b.innerHTML=`<p style="font-weight:700">共 ${records.length} 次，預測正確 ${nOk} 次、預測錯誤 ${records.length-nOk} 次。</p>`+
+   (open?'':'<p style="color:var(--mute)">「齒數×圈數」欄先藏起來：自己比比看主動輪和被動輪的數字，到「歸納規律」答對第 1 題就會揭曉。</p>')+
+   `<div class="scroll"><table class="stack"><thead><tr><th>次</th><th>模式</th><th>傳動方式</th><th>主動輪</th><th>被動輪</th><th>齒數×圈數（皮帶用半徑）</th><th>我的預測</th><th>實際結果</th><th>預測對錯</th></tr></thead><tbody>`+
+   records.map(r=>`<tr><td>${r.n}</td><td>${r.mode}</td><td>${r.how}</td><td>${r.A}</td><td>${r.B}</td><td style="font-weight:900;color:${open?'inherit':'var(--mute)'}">${open?r.cmp:'？'}</td><td>${r.pred}</td><td>${r.res}</td><td style="font-weight:900;color:${r.ok?'var(--green)':'var(--pink)'}">${r.ok?'○ 正確':'✕ 錯誤'}</td></tr>`).join('')+'</tbody></table></div>';
+}
+
+/* ===== 歸納規律 ===== */
+const QS=[
+ {k:'q1',h:'1. 看看記錄表，主動輪和被動輪什麼「一定一樣多」？',o:['兩個輪子的齒數','兩個輪子轉的圈數','「齒數 × 轉的圈數」（皮帶是「半徑 × 圈數」）','兩個輪子轉的方向'],a:2},
+ {k:'q2',h:'2. 兩個齒輪直接咬合，主動輪順時針轉，被動輪會怎麼轉？',o:['逆時針（相反方向）','順時針（同方向）','不會轉'],a:0},
+ {k:'q3',h:'3. 用鏈條帶動（像腳踏車），被動輪轉的方向是？',o:['和主動輪相同','和主動輪相反'],a:0},
+ {k:'q4',h:'4. 40 齒的齒輪帶動 10 齒的齒輪，主動輪轉 1 圈，被動輪轉幾圈？',o:['1/4 圈','1 圈','4 圈'],a:2},
+ {k:'q5',h:'5. 騎腳踏車上坡想踩得輕鬆一點，後輪的齒輪要換成？',o:['大一點的（後輪轉得慢，比較省力）','小一點的（後輪轉得快）','大小都一樣'],a:0},
+ {k:'q6',h:'6. 三個齒輪排成一排咬合，第 1 個順時針轉，第 3 個會怎麼轉？',o:['順時針','逆時針','不會轉'],a:0}
+];
+function counter(a){
+  if(a===0){const r=records.find(r=>r.a!==r.b);return r?`看第 ${r.n} 次：主動輪 ${r.A.split('，')[0]}、被動輪 ${r.B.split('，')[0]}，大小不一樣，還是一起轉。`:'試試看：40 齒帶動 20 齒，兩個齒數不一樣，還是可以一起轉。'}
+  if(a===1){const r=records.find(r=>r.a!==r.b);return r?`看第 ${r.n} 次：主動輪轉 ${r.t} 圈，被動輪${r.B.split('，')[1]}，圈數不一樣喔。`:'試試看：40 齒帶動 20 齒，數數兩個紅點各轉幾圈。'}
+  const r=records.find(r=>r.dir==='opp');return r?`看第 ${r.n} 次（${r.how}）：兩個輪子轉的方向相反。題目問的是「多少」，再看看數字。`:'方向不是「多少」。勾選「齒數 × 圈數」提示，再比比看數字。';
+}
+function drawRule(){
+  const n=records.length;let h='';
+  if(n<3)h+=`<div class="lock">先完成至少 3 次實驗再來歸納（目前 ${n} 次）。你還是可以先試著作答。</div>`;
+  h+=QS.map(q=>{
+    const a=ans[q.k];let fb='';
+    if(a!=null){
+      if(a===q.a)fb={q1:'對！主動輪轉過幾個齒，被動輪也要轉過幾個齒：主動輪齒數 × 圈數 ＝ 被動輪齒數 × 圈數。記錄表的「齒數×圈數」欄已經打開，回去對照看看。',
+        q2:'答對了！齒和齒卡在一起，一個往下推、另一個就往上走，所以方向相反。',q3:'答對了！鏈條繞在兩個齒輪外面，兩個輪子轉同一個方向。',
+        q4:'答對了！主動輪轉 1 圈推過 40 個齒，10 齒的被動輪要轉 4 圈。',q5:'答對了！後輪齒輪大，踩 1 圈後輪轉得少，雖然比較慢，但踩起來比較省力。',
+        q6:'答對了！每多咬合一個齒輪方向就換一次：順 → 逆 → 順。'}[q.k];
+      else fb=q.k==='q1'?counter(a):{q2:'到「自由探索」選齒輪咬合，轉轉看，看箭頭方向。',q3:'到「自由探索」選鏈條，轉轉看，看箭頭方向。',
+        q4:'算算看：主動輪轉 1 圈會推過 40 個齒；被動輪轉 1 圈只有 10 個齒。',q5:'想想看：後輪齒輪越大，踩 1 圈後輪會轉幾圈？轉得少的時候，踩起來輕還是重？',
+        q6:'到「自由探索」選齒輪咬合，加一個中間齒輪轉轉看。'}[q.k];
+    }
+    return `<div class="q"><h3>${q.h}</h3><div class="opts">`+q.o.map((t,i)=>`<button data-q="${q.k}" data-i="${i}" class="${a===i?(i===q.a?'right':'wrong'):''}">${t}</button>`).join('')+`</div>${fb?`<div class="fb">${fb}</div>`:''}</div>`;
+  }).join('');
+  if(ans.q1===2)h+=`<div class="terms"><h3 style="margin-top:0">把發現寫成規律</h3>
+  <p>邊緣有一個一個齒的輪子叫做<b>齒輪</b>。我們用手轉的是<b>主動輪</b>，被帶著轉的是<b>被動輪</b>。齒輪可以直接咬合，也可以用<b>鏈條</b>或<b>皮帶</b>連起來，把力從一個輪子<b>傳遞</b>到另一個輪子。</p>
+  <p style="font-size:22px;font-weight:900;margin:0">主動輪齒數 × 轉的圈數 ＝ 被動輪齒數 × 轉的圈數</p>
+  <p>皮帶沒有齒，就用輪子的半徑來比：半徑 × 圈數 一樣。</p>
+  <p><b>方向</b>：兩個齒輪直接咬合，轉的方向相反；中間再加一個齒輪，方向又變成相同。鏈條和不交叉的皮帶，方向相同；交叉的皮帶，方向相反。</p>
+  <p><b>快慢</b>：大的帶動小的，小的轉得快，但比較費力；小的帶動大的，大的轉得慢，但比較省力。所以騎腳踏車上坡，後輪換大一點的齒輪比較輕鬆。</p>
+  <p>生活中的例子：腳踏車（鏈條）、手搖打蛋器、時鐘（齒輪）、汽車引擎和縫紉機（皮帶）。</p></div>`;
+  $('#ruleBox').innerHTML=h;
+}
+$('#ruleBox').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-q]');if(!b)return;
+  ans[b.dataset.q]=+b.dataset.i;
+  if(b.dataset.q==='q1'&&ans.q1===2&&!showCalc){showCalc=true;$('#calc').checked=true;refresh()}
+  drawRec();drawRule();
+});
+
+/* ===== 分頁 ===== */
+$('#tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const t=b.dataset.t;
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $('#v-lab').hidden=!(t==='free'||t==='task');$('#v-rec').hidden=t!=='rec';$('#v-rule').hidden=t!=='rule';
+  if(t==='free'&&mode!=='free'){mode='free';cfg={...DEF};changed('自由探索：選傳動方式和輪子，再做預測。')}
+  if(t==='task'&&mode!=='task'){mode='task';goTask(ti)}
+  drawRec();drawRule();
+});
+
+build();refresh();drawRec();drawRule();requestAnimationFrame(t=>{last=t;frame(t)});
+window.__gear={genTask,sols,fr,dirOf,rots,layout,cfg:()=>cfg};
+}
+</script>
+<script>
+/* 按「放開插銷」時，把器材捲回畫面中間 */
+{const go=document.getElementById('go'),scn=document.querySelector('.scene');
+if(go&&scn)go.addEventListener('click',()=>{
+  const r=scn.getBoundingClientRect(),h=innerHeight;
+  if(r.top>=0&&r.bottom<=h)return;
+  const top=r.height<h?scrollY+r.top-(h-r.height)/2:scrollY+r.top-8;
+  scrollTo({top:Math.max(0,top),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});}
+</script>
+<style id="theme">
+/* ===== 統一配色：背景清新綠白；按鈕只用粉橘（主要動作）、粉紅（選中、全部取下）、淺黃（一般選項） ===== */
+:root{--bg:light-dark(#f3fbf5,#132019);--card:light-dark(#fff,#1b2a22);--line:light-dark(#cfe9d8,#2e4a3a);--mute:light-dark(#4f6b5b,#a9c4b4);
+--peach:#ffb48f;--peachD:#e0835a;--pk:#ffa9c0;--pkD:#de6a8c;--lemon:#ffeea8;--lemonD:#e0c25a;--bink:#3b2414;--gdeep:light-dark(#1f6b45,#9fe0b8)}
+button:focus-visible{outline:3px solid #1f8a55}
+header{background:light-dark(#dff4e6,#173326);color:var(--gdeep);border-bottom:3px solid #9fd9b4}
+/* 實驗頁內頁籤：一條細的切換列，選中＝粉紅 */
+nav{background:light-dark(#fff,#1b2a22);border-color:#9fd9b4}
+nav button,nav button[data-t]{--c:var(--gdeep);color:var(--gdeep)}
+nav button[aria-selected=true]{background:var(--pk);color:var(--bink);box-shadow:inset 0 0 0 2px var(--pkD)}
+/* 一般選項＝淺黃 */
+.preds button,.ghost,.opts button,.zoombar #zreset,.modes button,.hb button,.targets button,#tLoad,#tPull{background:var(--lemon);color:var(--bink);box-shadow:inset 0 0 0 2px var(--lemonD)}
+.hb button small{color:#b0234f}
+/* 輪軸的「軸／輪」顏色有教學意義，保留 */
+.hb button.ax{background:#ffd7b8}.hb button.wh{background:#d7dbff}
+/* 選中＝粉紅 */
+.preds button[aria-pressed=true],.modes button[aria-pressed=true]{background:var(--pk);color:var(--bink);font-weight:900;box-shadow:inset 0 0 0 3px var(--pkD)}
+.holes.armed .hb button:not(:disabled),.targets.armed button:not(:disabled){background:var(--pk);color:var(--bink);box-shadow:inset 0 0 0 3px var(--pkD)}
+.holes.armed .hb button small{color:var(--bink)}
+.chip.sel{outline-color:var(--pkD)}
+/* 主要動作＝粉橘 */
+#go,.zoombar button,#again,#next:not(.ghost),#restart{background:var(--peach)!important;color:var(--bink)!important;font-weight:900;box-shadow:0 4px 0 var(--peachD)}
+#go:disabled,.zoombar button:disabled{background:#e6e6df!important;color:#77776f!important;box-shadow:none}
+.zoombar #zreset{background:var(--lemon)!important;box-shadow:inset 0 0 0 2px var(--lemonD)}
+/* 全部取下＝粉紅大按鈕 */
+#clear,#off{background:var(--pk);color:var(--bink);box-shadow:0 4px 0 var(--pkD)}
+#clear::before{color:#b0234f}
+#clear:active{box-shadow:0 1px 0 var(--pkD)}
+/* 區塊底色：綠白 */
+.scene{background:linear-gradient(#e4f6ea,#fbfefc 70%);border-color:#a8dcbb}
+.taskcard{background:#fff3f6;border-color:var(--pkD)}
+.taskcard b{color:#b0234f}
+#msg{background:light-dark(#fff,#1b2a22);border:2px solid var(--line)}
+th{background:light-dark(#d8f2e1,#1f3a2b);color:var(--gdeep)}
+.terms{background:light-dark(#eefaf2,#1b2a22);border-color:#a8dcbb}
+.terms b{color:var(--gdeep)}
+.lock{background:light-dark(#fffbe3,#2c2a1c)}
+/* 齒輪頁：輪子大小、圈數按鈕＝淺黃，選中＝粉紅 */
+.sz button{background:var(--lemon);color:var(--bink);box-shadow:inset 0 0 0 2px var(--lemonD)}
+.sz button[aria-pressed=true]{background:var(--pk);color:var(--bink);box-shadow:inset 0 0 0 3px var(--pkD)}
+.sz button:disabled{background:#efeee6;box-shadow:none}
+.sz button[aria-pressed=true]:disabled{opacity:1;background:var(--pk);box-shadow:inset 0 0 0 3px var(--pkD)}
+.modes button[aria-pressed=true]:disabled{opacity:1}
+</style>
+</body>
+</html>

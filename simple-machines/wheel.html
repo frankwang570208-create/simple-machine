@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>輪軸實驗室</title>
+<meta name="claude:search" content="國小自然科輪軸互動模擬實驗：輪和軸同心固定，共四圈可掛繩，學生把 10、20、30 克砝碼掛到左右兩邊不同的圈，先預測輪軸往哪邊轉，再放開插銷驗證。內含六關隨機闖關、重量乘半徑記錄表與歸納提問，引導發現施力在輪上可以省力。明亮彩色的同心輪軸、繩子與砝碼畫面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf4,#14161f);--ink:light-dark(#1d2433,#eef1f8);--card:light-dark(#ffffff,#1f2330);--line:light-dark(#e6e1cf,#343a4d);--sun:#ffd23f;--pink:#ff4f81;--blue:#2a7ff4;--green:#27b36a;--wheel:#5b6cff;--axle:#e8742c;--mute:light-dark(#5b6477,#aab2c5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--sun);color:#1d2433}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-block:18px 0}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:900}
+header p{margin:4px 0 0;font-weight:700}
+/* 實驗頁內頁籤：細的一條分段切換，和總頁大按鈕分出層次 */
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:4px;margin:10px 0 12px;flex:1 1 420px;max-width:620px;background:light-dark(#fff,#1f2330);border:2px solid light-dark(#e2bf3a,#343a4d);border-radius:999px}
+nav button{--c:#1d5bc4;font-weight:700;font-size:16px;min-height:42px;padding:4px 6px;border-radius:999px;background:transparent;color:var(--c);white-space:nowrap}
+nav button[data-t=free]{--c:#157a44}nav button[data-t=task]{--c:#c41f57}nav button[data-t=rec]{--c:#1d5bc4}nav button[data-t=rule]{--c:#7340c4}
+nav button[aria-selected=true]{background:var(--c);color:#fff;font-weight:900}
+@media(max-width:420px){nav button{font-size:14px;padding:4px 2px}}
+.lab{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;padding-block:16px}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.scene{background:linear-gradient(#bfe9ff,#ecf9ff 70%);border-radius:20px;overflow:hidden;position:relative;border:3px solid #9fd8f7}
+.scene svg{display:block;width:100%;height:auto;touch-action:none}
+.taskcard{background:#fff0f5;color:#1d2433;border:3px solid var(--pink);border-radius:16px;padding:12px 16px;margin-bottom:12px}
+.taskcard b{color:#d81b5c}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;font-size:15px}
+.legend span{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px}
+.legend i{width:16px;height:16px;border-radius:50%;display:inline-block}
+.sums{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.sums div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px;font-weight:700}
+.sums small{display:block;color:var(--mute);font-weight:400}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.panel h2{font-size:18px;margin:0 0 6px}
+.tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chip{touch-action:none;user-select:none;height:56px;border-radius:12px;display:grid;place-items:center;font-weight:900;color:#1d2433;box-shadow:inset 0 -6px 0 #0002}
+.chip.used{opacity:.2;pointer-events:none}
+.w10{background:#ffb703}.w20{background:#4cc9f0}.w30{background:#ff6b9a}
+.preds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.preds button{background:light-dark(#eef3ff,#2a3042);color:var(--ink);font-weight:700;padding:8px 4px;line-height:1.25}
+.preds button small{display:block;font-weight:400;font-size:13px}
+.preds button[aria-pressed=true]{background:var(--blue);color:#fff}
+#go{background:var(--pink);color:#fff;font-weight:900;font-size:18px;width:100%}
+#go:disabled{background:#c9c3cf;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.ghost{background:light-dark(#eef3ff,#2a3042);color:var(--ink)}
+#msg{border-radius:14px;padding:10px 14px;font-weight:700;background:light-dark(#fff8d6,#3a3420);min-height:48px}
+#msg.ok{background:#d8f7e6;color:#0d5c33}#msg.no{background:#ffe3ea;color:#a3123f}
+label.tog{display:flex;gap:8px;align-items:center;font-size:15px}
+label.tog input{width:22px;height:22px}
+.ghostw{position:fixed;pointer-events:none;z-index:9;min-width:56px;height:46px;padding:0 10px;border-radius:10px;display:grid;place-items:center;font-weight:900;color:#1d2433;transform:translate(-50%,-140%);box-shadow:0 6px 16px #0004;white-space:nowrap}
+.chip.sel{outline:4px solid var(--blue);outline-offset:3px;transform:translateY(-3px)}
+.holes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:520px){.holes{grid-template-columns:1fr}}
+.hg{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px}
+.hg b{display:block;font-size:14px;margin-bottom:4px}
+.hb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hb button{padding:4px 0;font-size:22px;font-weight:900;color:#1d2433;position:relative;min-height:52px;line-height:1.1}
+.hb button span{display:block;font-size:14px;font-weight:700}
+.hb button.ax{background:#ffd7b8}.hb button.wh{background:#d7dbff}
+.hb button small{position:absolute;right:4px;top:2px;font-size:12px;color:var(--pink)}
+.hb button:disabled{opacity:.35;cursor:not-allowed}
+.holes.armed .hb button:not(:disabled){background:var(--blue);color:#fff;animation:pulse 1s infinite alternate}
+.holes.armed .hb button small{color:#fff}
+@keyframes pulse{to{transform:scale(1.06)}}
+#off{background:var(--pink);color:#fff}
+.confetti{position:fixed;width:10px;height:14px;top:-20px;z-index:20;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+.view{padding-block:16px 40px}
+.view h2{font-size:26px;margin:0 0 6px}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--sun);color:#1d2433}
+td.bal{color:var(--green);font-weight:900}
+.empty{padding:24px;background:var(--card);border-radius:14px;border:2px dashed var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.qs{display:grid;gap:16px;max-width:820px}
+.q{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.q h3{margin:0 0 10px;font-size:18px}
+.opts{display:grid;gap:8px}
+.opts button{background:light-dark(#eef3ff,#2a3042);color:var(--ink);text-align:left}
+.opts button.right{background:#d8f7e6;color:#0d5c33;font-weight:700}
+.opts button.wrong{background:#ffe3ea;color:#a3123f}
+.fb{margin-top:10px;font-weight:700}
+.terms{background:#e9f7ff;color:#1d2433;border-radius:18px;padding:16px;border:3px solid #9fd8f7}
+.terms b{color:#1259c3}
+.lock{padding:16px;border-radius:18px;background:light-dark(#fff8d6,#3a3420);font-weight:700}
+footer{color:var(--mute);font-size:14px;padding-block:8px 24px}
+.scene{overflow:auto!important;-webkit-overflow-scrolling:touch}
+.scene.zoomed{max-height:78vh}
+.scene svg{max-width:none;touch-action:pinch-zoom!important}
+.zoombar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-weight:700}
+.zoombar button{background:#2a7ff4;color:#fff;font-weight:900;min-width:52px}
+.zoombar button:disabled{background:#c9c3cf;cursor:not-allowed}
+.zoombar #zreset{background:light-dark(#eef3ff,#2a3042);color:var(--ink)}
+.zoombar b{min-width:3.5em;text-align:center}
+.zoombar small{color:var(--mute);font-weight:400}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>try{if(parent!==window&&parent.document.getElementById('frames'))document.documentElement.classList.add('embed')}catch(e){}</script>
+<style>
+/* 在簡單機械總頁裡打開時：藏起實驗室大標題，只留四個小頁籤 */
+html.embed header .wrap>div:first-child{display:none}
+html.embed header .wrap{padding-block:8px 0}
+html.embed nav{margin-top:4px}
+/* 1 倍時器材圖不超過畫面高度（放大後不限制） */
+.scene:not(.zoomed) svg{max-height:calc(100vh - 90px)}
+/* 「全部取下」做得明顯 */
+#clear{background:#f25c05;color:#fff;font-weight:900;font-size:18px;min-height:52px;padding:8px 22px;box-shadow:0 4px 0 #a83f00;display:inline-flex;align-items:center;gap:8px}
+#clear::before{content:"✖";font-size:20px}
+#clear:active{transform:translateY(3px);box-shadow:0 1px 0 #a83f00}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>輪軸實驗室</h1>
+      <p>點砝碼掛到輪或軸上 → 先預測 → 放開插銷 → 找出省力的祕密</p>
+    </div>
+    <nav role="tablist" id="tabs">
+      <button role="tab" data-t="free" aria-selected="true">自由探索</button>
+      <button role="tab" data-t="task" aria-selected="false">任務闖關</button>
+      <button role="tab" data-t="rec" aria-selected="false">記錄表</button>
+      <button role="tab" data-t="rule" aria-selected="false">歸納規律</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="v-lab" class="lab">
+  <div>
+    <div class="taskcard" id="taskcard" hidden></div>
+    <div class="zoombar"><span>放大檢查：</span><button id="zout" aria-label="縮小">－</button><b id="zv">1 倍</b><button id="zin" aria-label="放大">＋</button><button id="zreset">還原</button><small>放大後可以滑動畫面，檢查砝碼掛的位置</small></div>
+    <div class="scene">
+      <svg id="svg" viewBox="0 0 1000 740" aria-label="輪軸，同一個中心有四圈可以掛繩，第1圈是軸，第2到4圈是輪">
+        <rect x="0" y="700" width="1000" height="40" fill="url(#ggrass)"/>
+        <circle cx="920" cy="60" r="34" fill="#ffe066"/>
+        <ellipse cx="510" cy="712" rx="130" ry="12" fill="#0002"/>
+        <polygon points="400,688 416,674 616,674 600,688" fill="#a7aeff" stroke="#2a3399" stroke-width="2"/>
+        <polygon points="600,688 616,674 616,696 600,710" fill="#2a3399"/>
+        <rect x="400" y="688" width="200" height="22" fill="url(#gmet)" stroke="#2a3399" stroke-width="2"/>
+        <rect x="487" y="280" width="26" height="400" rx="6" fill="url(#gmet)" stroke="#2a3399" stroke-width="2"/>
+        <g id="wside"></g>
+        <g id="wheel"></g>
+        <g id="wshine" pointer-events="none"></g>
+        <g id="labels"></g>
+        <g id="hang"></g>
+        <circle cx="500" cy="280" r="15" fill="url(#gpin)" stroke="#1d2433" stroke-width="3"/>
+        <g id="pin"><rect x="490" y="505" width="20" height="70" rx="7" fill="#e63946" stroke="#7a0f1b" stroke-width="2"/><rect x="494" y="509" width="5" height="60" rx="2" fill="#fff" opacity=".45"/><text x="524" y="566" font-size="22" font-weight="900" fill="#e63946" stroke="#fff" stroke-width="4" paint-order="stroke">插銷鎖住</text></g>
+        <text x="110" y="52" text-anchor="middle" font-size="28" font-weight="900" fill="#1d4d8c">左邊</text>
+        <text x="800" y="52" text-anchor="middle" font-size="28" font-weight="900" fill="#1d4d8c">右邊</text>
+      </svg>
+    </div>
+    <div class="legend"><span><i style="background:var(--axle)"></i>第 1 圈（最裡面）是「軸」</span><span><i style="background:var(--wheel)"></i>第 2～4 圈是「輪」</span><span>數字 ＝ 到中心的半徑（格）</span></div>
+    <div class="holes" id="holes"></div>
+    <div class="sums">
+      <div id="sumL"></div><div id="sumR"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div>
+      <h2>① 點一下砝碼，再點要掛的圈</h2>
+      <div class="tray" id="tray"></div>
+      <p style="margin:6px 0 0;font-size:14px;color:var(--mute)">同一圈可以疊掛。點輪軸上的砝碼可以換圈或取下；也可以用拖曳的。</p>
+      <button id="off" hidden style="margin-top:8px;width:100%">取下選取的砝碼</button>
+    </div>
+    <div>
+      <h2>② 先預測：放開後會怎樣？</h2>
+      <div class="preds" id="preds">
+        <button data-p="L" aria-pressed="false">左邊下降<small>逆時針轉</small></button>
+        <button data-p="E" aria-pressed="false">保持平衡<small>不轉動</small></button>
+        <button data-p="R" aria-pressed="false">右邊下降<small>順時針轉</small></button>
+      </div>
+    </div>
+    <div>
+      <h2>③ 驗證</h2>
+      <button id="go" disabled>放開插銷，看結果！</button>
+      <button id="again" hidden style="margin-top:8px;width:100%;background:var(--blue);color:#fff;font-weight:900">再試一次（鎖回插銷、重新預測）</button>
+    </div>
+    <div id="msg">先把砝碼掛上輪軸吧！</div>
+    <div class="row">
+      <button class="ghost" id="clear">全部取下</button>
+      <label class="tog"><input type="checkbox" id="calc">顯示「重量 × 半徑」提示</label>
+    </div>
+  </div>
+</section>
+
+<section id="v-rec" class="view" hidden>
+  <h2>我的實驗記錄表</h2>
+  <p>每次放開插銷都會自動記下來。綠色的是「平衡」的組合。</p>
+  <div id="recBox"></div>
+</section>
+
+<section id="v-rule" class="view" hidden>
+  <h2>歸納規律：輪軸什麼時候會平衡？</h2>
+  <div id="ruleBox" class="qs"></div>
+</section>
+<footer>對應翰林六下〈簡單機械〉輪軸｜學習內容 INb-III-4、INc-III-1、INc-III-3（依學校課程計畫）</footer>
+</main>
+
+<script>
+{
+const W={10:'w10',20:'w20',30:'w30'};
+const COL={10:'#ffb703',20:'#4cc9f0',30:'#ff6b9a'};
+const SP=62,NR=4,PX=500,PY=280,TILT=22,Y0=400,BW=46;
+const RN=r=>r<=1?'軸':'輪';
+const weights=[['a',10],['b',10],['c',20],['d',20],['e',30],['f',30]].map(([id,g])=>({id,g}));
+/* 隨機出題：題目砝碼掛在軸上（第1圈），窮舉確認至少有解 */
+const G=[10,20,30],rnd=a=>a[Math.floor(Math.random()*a.length)],A=()=>1;
+function solve(T,r){
+  const tray=[10,10,20,20,30,30],lo=r.minPos||1,hi=r.maxPos||4;let n=0;
+  const go=(st,k,s,gs)=>{
+    if(!k){if(s===T&&(!r.distinct||new Set(gs).size===gs.length))n++;return}
+    for(let i=st;i<6;i++){const g=tray[i];if(r.only&&g!==r.only)continue;for(let p=lo;p<=hi;p++)go(i+1,k-1,s+g*p,[...gs,g])}
+  };
+  go(0,r.count,0,[]);return n;
+}
+function genTask(lv){
+  for(let t=0;t<800;t++){
+    let fixed,rule;
+    if(lv===0){fixed=[[rnd(G),'L',A()]];rule={count:1}}
+    else if(lv===1){const g=rnd([20,30]);fixed=[[g,'L',A()]];rule={count:1,only:rnd(G.filter(x=>x<g))}}
+    else if(lv===2){fixed=[[rnd(G),'L',A()],[rnd(G),'L',A()]];rule={count:2}}
+    else if(lv===3){fixed=[[rnd(G),'L',A()]];rule={count:2,distinct:true}}
+    else if(lv===4){fixed=[[rnd(G),'L',A()],[rnd(G),'L',A()]];rule={count:2,minPos:2}}
+    else{fixed=[[rnd(G),'L',A()],[rnd(G),'L',A()]];rule={count:3}}
+    const T=fixed.reduce((a,[g,,p])=>a+g*p,0),n=solve(T,rule);
+    if(!n||(lv===0&&n<2))continue;
+    const L=fixed.map(([g,,p])=>`${g}g 掛在軸上（第 ${p} 圈）`).join('、');
+    const R=rule.only?`<b>只能用 1 個 ${rule.only}g</b>（比左邊輕！），要掛在第幾圈？`:
+      `<b>用 ${rule.count} 個${rule.distinct?'不同重量的':''}砝碼</b>`+(rule.minPos?`，而且<b>只能掛在輪上（第 2～4 圈）</b>`:'')+'，讓輪軸平衡。';
+    return {fixed,rule,text:(lv===5?'挑戰關！':'')+`左邊：${L}。右邊${R}`};
+  }
+}
+let TASKS=[];
+const newSet=()=>{TASKS=[0,1,2,3,4,5].map(genTask)};
+newSet();
+const $=s=>document.querySelector(s);
+const svg=$('#svg'),hang=$('#hang'),wheel=$('#wheel'),labels=$('#labels');
+/* 立體繪圖共用：漸層、砝碼、木箱、放大檢視 */
+const NS='http://www.w3.org/2000/svg';
+const GC={10:['#b87700','#ffe9a8','#ffb703','#ffe08a'],20:['#1688b0','#d6f7ff','#4cc9f0','#b8f0ff'],30:['#c2255c','#ffd9e5','#ff6b9a','#ffc2d4']};
+(function(){const dd=document.createElementNS(NS,'defs');let h='';
+ for(const g of [10,20,30]){const[c0,c1,c2]=GC[g];h+=`<linearGradient id="gw${g}" x1="0" x2="1"><stop offset="0" stop-color="${c0}"/><stop offset=".3" stop-color="${c1}"/><stop offset=".6" stop-color="${c2}"/><stop offset="1" stop-color="${c0}"/></linearGradient>`}
+ h+=`<linearGradient id="gmet" x1="0" x2="1"><stop offset="0" stop-color="#3d47c9"/><stop offset=".35" stop-color="#c3c8ff"/><stop offset=".6" stop-color="#7b86ff"/><stop offset="1" stop-color="#2a3399"/></linearGradient>`+
+  `<linearGradient id="gwood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset=".45" stop-color="#f0a95a"/><stop offset="1" stop-color="#c47a2c"/></linearGradient>`+
+  `<linearGradient id="gbox" x1="0" x2="1"><stop offset="0" stop-color="#7a4a1f"/><stop offset=".35" stop-color="#d9a066"/><stop offset="1" stop-color="#8a5a2b"/></linearGradient>`+
+  `<radialGradient id="gshine" cx=".33" cy=".28" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></radialGradient>`+
+  `<radialGradient id="gpin" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#fff6c2"/><stop offset="1" stop-color="#e0a800"/></radialGradient>`+
+  `<radialGradient id="gW1"><stop offset="0" stop-color="#eef0ff"/><stop offset=".75" stop-color="#9aa2ff"/><stop offset="1" stop-color="#5b66f0"/></radialGradient>`+
+  `<radialGradient id="gW2"><stop offset="0" stop-color="#dfe3ff"/><stop offset=".75" stop-color="#b3b9ff"/><stop offset="1" stop-color="#7680ff"/></radialGradient>`+
+  `<radialGradient id="gAx"><stop offset="0" stop-color="#ffe0c2"/><stop offset=".6" stop-color="#f4a259"/><stop offset="1" stop-color="#c45f1a"/></radialGradient>`+
+  `<radialGradient id="gPu"><stop offset="0" stop-color="#f2f3ff"/><stop offset=".7" stop-color="#a7aeff"/><stop offset="1" stop-color="#5b66f0"/></radialGradient>`+
+  `<radialGradient id="gPm"><stop offset="0" stop-color="#ffe6cf"/><stop offset=".7" stop-color="#ffa45c"/><stop offset="1" stop-color="#d9621a"/></radialGradient>`+
+  `<linearGradient id="ggrass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a6ec7a"/><stop offset="1" stop-color="#5cbf3a"/></linearGradient>`;
+ dd.innerHTML=h;svg.prepend(dd)})();
+/* 圓柱砝碼：y 是頂面中心；回傳高度含上下橢圓 */
+function wt(x,y,w,h,g,sel,fixed){
+  const c=Math.min(7,w*.16);
+  return `<ellipse cx="${x+6}" cy="${y+h+c+3}" rx="${w/2}" ry="${c}" fill="#0002"/>`+
+   (sel?`<rect x="${x-w/2-7}" y="${y-c-7}" width="${w+14}" height="${h+2*c+14}" rx="12" fill="none" stroke="#2a7ff4" stroke-width="5"/>`:'')+
+   `<path d="M${x-w/2} ${y} V${y+h} A${w/2} ${c} 0 0 0 ${x+w/2} ${y+h} V${y}Z" fill="url(#gw${g})" stroke="#0005" stroke-width="1.5"/>`+
+   `<ellipse cx="${x}" cy="${y}" rx="${w/2}" ry="${c}" fill="${GC[g][3]}" stroke="#0005" stroke-width="1.5"/>`+
+   `<circle cx="${x}" cy="${y-c-1}" r="4" fill="none" stroke="#333" stroke-width="2.5"/>`+
+   `<text x="${x}" y="${y+h/2+6}" text-anchor="middle" font-size="${w<46?15:18}" font-weight="900" fill="#1d2433">${g}g</text>`+
+   (fixed?`<rect x="${x-w/2-5}" y="${y-c-5}" width="${w+10}" height="${h+2*c+10}" rx="10" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="6 4"/>`:'');
+}
+const wtH=(w,h)=>h+2*Math.min(7,w*.16)+5;
+/* 立體木箱（重物） */
+function box3d(x,y,w,h,label){
+  const d=12,l=x-w/2,r=x+w/2;
+  return `<ellipse cx="${x+8}" cy="${y+h+4}" rx="${w/2+6}" ry="7" fill="#0002"/>`+
+   `<polygon points="${l},${y} ${l+d},${y-d} ${r+d},${y-d} ${r},${y}" fill="#e8b47c" stroke="#5e3a17" stroke-width="2"/>`+
+   `<polygon points="${r},${y} ${r+d},${y-d} ${r+d},${y+h-d} ${r},${y+h}" fill="#6e4520" stroke="#5e3a17" stroke-width="2"/>`+
+   `<rect x="${l}" y="${y}" width="${w}" height="${h}" fill="url(#gbox)" stroke="#5e3a17" stroke-width="2"/>`+
+   `<circle cx="${x+d/2}" cy="${y-d/2}" r="4" fill="none" stroke="#333" stroke-width="2.5"/>`+
+   `<text x="${x}" y="${y+h/2+8}" text-anchor="middle" font-size="21" font-weight="900" fill="#fff" stroke="#5e3a17" stroke-width="4" paint-order="stroke">${label}</text>`;
+}
+/* 放大檢視 */
+{
+const ZS=[1,1.5,2,3];let zi=0;const scn=svg.parentElement;
+function setZoom(i){
+  const b=svg.getBoundingClientRect(),cx=(scn.scrollLeft+scn.clientWidth/2)/b.width,cy=(scn.scrollTop+scn.clientHeight/2)/b.height;
+  zi=Math.max(0,Math.min(ZS.length-1,i));const z=ZS[zi];
+  svg.style.width=z*100+'%';scn.classList.toggle('zoomed',z>1);
+  svg.style.touchAction=z>1?'pan-x pan-y pinch-zoom':'pinch-zoom';
+  document.getElementById('zv').textContent=z+' 倍';
+  document.getElementById('zout').disabled=zi===0;document.getElementById('zin').disabled=zi===ZS.length-1;
+  const r=svg.getBoundingClientRect();scn.scrollLeft=cx*r.width-scn.clientWidth/2;scn.scrollTop=cy*r.height-scn.clientHeight/2;
+}
+document.getElementById('zin').onclick=()=>setZoom(zi+1);
+document.getElementById('zout').onclick=()=>setZoom(zi-1);
+document.getElementById('zreset').onclick=()=>setZoom(0);
+setZoom(0);
+}
+
+let place={};
+let order=0,mode='free',ti=0,done=new Set();
+let sel=null,pin=true,pred=null,ang=0,vel=0,target=0,hover=null,showCalc=false;
+const records=[];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const fixedList=()=>mode==='task'?TASKS[ti].fixed.map(([g,s,p],i)=>({id:'t'+i,g,s,p,fixed:true,o:-10+i})):[];
+function onWheel(){
+  const list=fixedList();
+  for(const w of weights){const q=place[w.id];if(q)list.push({id:w.id,g:w.g,s:q.s,p:q.p,o:q.o})}
+  return list;
+}
+const sum=(list,s)=>list.filter(w=>w.s===s).reduce((a,w)=>a+w.g*w.p,0);
+function desc(list,s){
+  const l=list.filter(w=>w.s===s).sort((a,b)=>a.p-b.p);
+  return l.length?l.map(w=>`${w.g}g ${RN(w.p)}第${w.p}圈`).join('、'):'（沒有砝碼）';
+}
+function calcStr(list,s){
+  const l=list.filter(w=>w.s===s).sort((a,b)=>a.p-b.p);
+  return l.length?l.map(w=>`${w.g}×${w.p}`).join(' + ')+' = '+sum(list,s):'0';
+}
+
+/* 輪軸本體：wside、wshine 不轉，wheel 會轉 */
+const RW=NR*SP;
+$('#wside').innerHTML=`<circle cx="${PX+11}" cy="${PY+10}" r="${RW+2}" fill="#2a3399"/><circle cx="${PX+6}" cy="${PY+5}" r="${RW+1}" fill="#4450d6"/>`;
+$('#wshine').innerHTML=`<circle cx="${PX}" cy="${PY}" r="${RW}" fill="url(#gshine)"/>`;
+function drawWheel(){
+  let h='';
+  for(let r=NR;r>=1;r--){
+    const ax=r===1,R=r*SP,hl=hover&&hover.p===r;
+    if(ax)h+=`<circle cx="${PX+4}" cy="${PY+5}" r="${R+3}" fill="#0004"/>`;
+    h+=`<circle cx="${PX}" cy="${PY}" r="${R}" fill="url(#${ax?'gAx':r%2?'gW2':'gW1'})" stroke="${hl?'#2a7ff4':ax?'#8a4b12':'#2a3399'}" stroke-width="${hl?8:4}"/>`+
+       `<circle cx="${PX}" cy="${PY}" r="${R-6}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2"/>`;
+    if(!ax)h+=`<circle cx="${PX}" cy="${PY}" r="${R-SP+4}" fill="none" stroke="#0003" stroke-width="3"/>`;
+    if(r===2)for(let k=0;k<8;k++){const a=k*Math.PI/4;
+      h+=`<line x1="${PX+Math.cos(a)*SP*1.1}" y1="${PY+Math.sin(a)*SP*1.1}" x2="${PX+Math.cos(a)*(RW-10)}" y2="${PY+Math.sin(a)*(RW-10)}" stroke="#2a3399" stroke-width="6" stroke-opacity=".3" stroke-linecap="round"/>`;}
+  }
+  h+=`<circle cx="${PX}" cy="${PY-RW+18}" r="10" fill="url(#gpin)" stroke="#1d2433" stroke-width="2"/>`;
+  for(let k=0;k<4;k++){const a=k*Math.PI/2+.4;h+=`<circle cx="${PX+Math.cos(a)*SP*.55}" cy="${PY+Math.sin(a)*SP*.55}" r="5" fill="#8a4b12" opacity=".6"/>`}
+  wheel.innerHTML=h;
+  wheel.setAttribute('transform',`rotate(${ang} ${PX} ${PY})`);
+}
+function drawLabels(){
+  let h=`<text x="${PX}" y="${PY-RW+58}" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" stroke="#2a3399" stroke-width="5" paint-order="stroke">輪</text>`+
+        `<text x="${PX}" y="${PY-24}" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" stroke="#8a4b12" stroke-width="5" paint-order="stroke">軸</text>`;
+  for(const s of['L','R'])for(let p=1;p<=NR;p++){
+    const x=PX+(s==='L'?-1:1)*p*SP,hl=hover&&hover.s===s&&hover.p===p;
+    h+=`<text x="${x+(s==='L'?14:-14)}" y="${PY-(hl?12:9)}" text-anchor="middle" font-size="${hl?36:22}" font-weight="900" fill="${hl?'#2a7ff4':'#1d2433'}" stroke="#fff" stroke-width="5" paint-order="stroke">${p}</text>`;
+  }
+  labels.innerHTML=h;
+}
+function drawHang(){
+  const list=onWheel(),rad=ang*Math.PI/180;let h='';
+  for(const s of['L','R'])for(let p=1;p<=NR;p++){
+    const st=list.filter(w=>w.s===s&&w.p===p).sort((a,b)=>a.o-b.o);
+    if(!st.length)continue;
+    const x=PX+(s==='L'?-1:1)*p*SP;
+    let cy=Y0+(s==='R'?1:-1)*p*SP*rad;
+    h+=`<line x1="${x}" y1="${PY}" x2="${x}" y2="${cy}" stroke="#3a2a1a" stroke-width="4"/><circle cx="${x}" cy="${PY}" r="6" fill="#3a2a1a"/>`;
+    for(const w of st){
+      const bh=26+w.g*.8;
+      h+=`<line x1="${x}" y1="${cy}" x2="${x}" y2="${cy+16}" stroke="#3a2a1a" stroke-width="3"/>`;
+      cy+=24;
+      h+=`<g data-id="${w.fixed?'':w.id}" style="cursor:${w.fixed?'default':'grab'}"><rect x="${x-BW/2-6}" y="${cy-12}" width="${BW+12}" height="${bh+24}" fill="transparent"/>`+wt(x,cy,BW,bh,w.g,sel===w.id,w.fixed)+
+         (w.fixed?`<text x="${x}" y="${cy-16}" text-anchor="middle" font-size="12" font-weight="700" fill="#555">題目</text>`:'')+`</g>`;
+      cy+=bh+6;
+    }
+  }
+  hang.innerHTML=h;
+}
+function frame(){
+  if(reduce){ang=target;vel=0}
+  else{
+    vel+=(target-ang)*(pin?.2:.03)-vel*(pin?.5:.09);
+    ang+=vel;
+    if(Math.abs(ang)>TILT){ang=Math.sign(ang)*TILT;vel*=-.2}
+  }
+  drawWheel();drawLabels();drawHang();
+  requestAnimationFrame(frame);
+}
+
+/* 介面狀態 */
+function refresh(){
+  const list=onWheel();
+  $('#tray').innerHTML=weights.map(w=>`<div class="chip ${W[w.g]} ${place[w.id]?'used':''} ${sel===w.id?'sel':''}" data-id="${w.id}" role="button" aria-label="${w.g} 克砝碼">${w.g}g</div>`).join('');
+  const hb=s=>{const ps=s==='L'?[4,3,2,1]:[1,2,3,4];
+    return ps.map(p=>{const n=list.filter(w=>w.s===s&&w.p===p).length;
+      return `<button class="${p<=1?'ax':'wh'}" data-s="${s}" data-p="${p}" ${mode==='task'&&s==='L'?'disabled':''} aria-label="${s==='L'?'左':'右'}邊第${p}圈（${RN(p)}）">${p}<span>${RN(p)}</span>${n?`<small>×${n}</small>`:''}</button>`}).join('')};
+  const H=$('#holes');H.className='holes'+(sel?' armed':'');
+  H.innerHTML=`<div class="hg"><b>左邊（外圈 ← 中心）</b><div class="hb">${hb('L')}</div></div><div class="hg"><b>右邊（中心 → 外圈）</b><div class="hb">${hb('R')}</div></div>`;
+  $('#off').hidden=!(sel&&place[sel]);
+  $('#sumL').innerHTML=`<small>左邊</small>${showCalc?calcStr(list,'L'):desc(list,'L')}`;
+  $('#sumR').innerHTML=`<small>右邊</small>${showCalc?calcStr(list,'R'):desc(list,'R')}`;
+  document.querySelectorAll('#preds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pred));
+  $('#go').disabled=!pin||!pred||!list.length;
+  $('#again').hidden=pin;
+  $('#pin').style.display=pin?'':'none';
+  const tc=$('#taskcard');
+  if(mode==='task'){
+    tc.hidden=false;
+    const all=done.size===TASKS.length,last=ti===TASKS.length-1;
+    tc.innerHTML=`<div style="font-weight:900">第 ${ti+1} / ${TASKS.length} 關 ${done.has(ti)?'✔ 已完成':''}　已過關 ${done.size} 關</div><div>${TASKS[ti].text}</div>`+
+     (all?`<div style="font-weight:900;color:#0d5c33;margin-top:6px">恭喜完成全部 ${TASKS.length} 關！可以重新挑戰，試試看找出不一樣的掛法。</div>`:'')+
+     `<div class="row" style="margin-top:8px"><button class="ghost" id="prev" ${ti?'':'disabled'}>上一關</button>`+
+     `<button class="ghost" id="redo">重做這一關</button><button class="ghost" id="swap">換一題</button>`+
+     (last?'':`<button id="next" style="${done.has(ti)?'background:var(--pink);color:#fff;font-weight:900':''}" class="${done.has(ti)?'':'ghost'}">下一關</button>`)+
+     (all||last?`<button id="restart" style="background:var(--green);color:#fff;font-weight:900">從第 1 關重新挑戰</button>`:'')+`</div>`;
+    $('#prev').onclick=()=>goTask(ti-1);$('#redo').onclick=()=>goTask(ti);
+    if($('#next'))$('#next').onclick=()=>goTask(ti+1);
+    $('#swap').onclick=()=>{TASKS[ti]=genTask(ti);done.delete(ti);goTask(ti);say('換了一題新的！右邊由你來掛砝碼。')};
+    if($('#restart'))$('#restart').onclick=()=>{done.clear();newSet();goTask(0);say('六關都重新出題了，從第 1 關開始！')};
+  }else tc.hidden=true;
+}
+function say(t,c=''){const m=$('#msg');m.textContent=t;m.className=c}
+function changed(){
+  sel=null;pin=true;target=0;pred=null;refresh();
+  say(onWheel().length?'砝碼改好了，先選一個預測。':'先把砝碼掛上輪軸吧！');
+}
+function goTask(i){ti=i;for(const w of weights)delete place[w.id];changed();say('左邊軸上是題目砝碼，右邊由你來掛砝碼。')}
+
+/* 拖曳 */
+let drag=null,pend=null;
+function toSvg(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
+function findHole(e){
+  const{x,y}=toSvg(e);let best=null,bd=30;
+  for(const s of['L','R']){
+    if(mode==='task'&&s==='L')continue;
+    for(let p=1;p<=NR;p++){
+      const hx=PX+(s==='L'?-1:1)*p*SP,d=Math.abs(x-hx);
+      if(d<bd&&y>PY-80&&y<PY+460){bd=d;best={s,p}}
+    }
+  }
+  return best;
+}
+function down(id,e){if(!id)return;e.preventDefault();pend={id,x:e.clientX,y:e.clientY}}
+function startDrag(id){
+  const w=weights.find(v=>v.id===id);if(!w)return;
+  const g=document.createElement('div');g.className='ghostw '+W[w.g];document.body.append(g);
+  drag={id,g,w:w.g};delete place[id];sel=null;refresh();
+}
+function moveDrag(e){
+  if(pend&&!drag&&Math.hypot(e.clientX-pend.x,e.clientY-pend.y)>10)startDrag(pend.id);
+  if(!drag)return;
+  drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';hover=findHole(e);
+  drag.g.textContent=drag.w+'g'+(hover?` → ${hover.s==='L'?'左':'右'}邊${RN(hover.p)}第 ${hover.p} 圈`:'');
+}
+function endDrag(e){
+  if(drag){
+    const h=findHole(e);
+    if(h)place[drag.id]={s:h.s,p:h.p,o:++order};
+    drag.g.remove();drag=null;pend=null;hover=null;changed();return;
+  }
+  if(pend&&e.type==='pointerup'){
+    const id=pend.id,w=weights.find(v=>v.id===id);
+    sel=sel===id?null:id;refresh();
+    if(sel)say(`已選 ${w.g}g，點下方藍色的圈號（或直接點輪軸上的繩子位置）。`+(place[id]?' 也可以按「取下」。':''));
+    else say('已取消選取。');
+  }
+  pend=null;
+}
+function placeAt(s,p){
+  if(!sel){say('先點一個砝碼，再選要掛的圈。');return}
+  place[sel]={s,p,o:++order};changed();
+  say(`掛好了：${s==='L'?'左':'右'}邊${RN(p)}的第 ${p} 圈。可以繼續掛，或選一個預測。`);
+}
+$('#tray').addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(c)down(c.dataset.id,e)});
+hang.addEventListener('pointerdown',e=>{const g=e.target.closest('g[data-id]');if(g&&g.dataset.id)down(g.dataset.id,e)});
+$('#holes').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(b&&!b.disabled)placeAt(b.dataset.s,+b.dataset.p)});
+svg.addEventListener('click',e=>{if(!sel||e.target.closest('g[data-id]'))return;const h=findHole(e);if(h)placeAt(h.s,h.p)});
+$('#off').onclick=()=>{if(sel){delete place[sel];changed();say('已取下，砝碼回到盒子裡。')}};
+addEventListener('pointermove',moveDrag);
+addEventListener('pointerup',endDrag);
+addEventListener('pointercancel',endDrag);
+
+/* 預測與放開 */
+$('#preds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!pin)return;pred=b.dataset.p;refresh();say('預測好了！按下「放開插銷」驗證看看。')});
+const NAME={L:'左邊下降（逆時針轉）',E:'保持平衡',R:'右邊下降（順時針轉）'};
+$('#go').onclick=()=>{
+  const list=onWheel(),L=sum(list,'L'),R=sum(list,'R');
+  const res=L>R?'L':R>L?'R':'E';
+  pin=false;target=res==='L'?-TILT:res==='R'?TILT:0;
+  if(res==='E')vel=1.4;
+  const ok=pred===res;
+  records.push({n:records.length+1,mode:mode==='task'?`闖關${ti+1}`:'自由',L,R,ok,cl:calcStr(list,'L'),cr:calcStr(list,'R'),pred:NAME[pred],res:NAME[res],bal:res==='E',lw:list.filter(w=>w.s==='L').reduce((a,w)=>a+w.g,0),rw:list.filter(w=>w.s==='R').reduce((a,w)=>a+w.g,0)});
+  let t=(ok?'預測正確！':'和你的預測不一樣，想一想為什麼？')+' 結果：'+NAME[res]+'。';
+  let c=ok?'ok':'no';
+  if(mode==='task'){
+    const r=TASKS[ti].rule,mine=list.filter(w=>!w.fixed&&w.s==='R');
+    let bad='';
+    if(mine.length!==r.count)bad=`這關規定右邊要用 ${r.count} 個砝碼，你用了 ${mine.length} 個。`;
+    else if(r.only&&mine.some(w=>w.g!==r.only))bad=`這關只能用 ${r.only}g 的砝碼。`;
+    else if(r.minPos&&mine.some(w=>w.p<r.minPos))bad='這關只能掛在輪上（第 2～4 圈）。';
+    else if(r.distinct&&new Set(mine.map(w=>w.g)).size!==mine.length)bad='這關的砝碼要用不同重量的。';
+    if(res==='E'&&!bad){done.add(ti);t+=done.size===TASKS.length?' 全部關卡完成，太厲害了！':ti<TASKS.length-1?' 過關！按「下一關」繼續。':' 過關！';c='ok';party()}
+    else if(res==='E'){t+=' 雖然平衡了，但'+bad;c='no'}
+    else{t+=res==='L'?' 右邊的「力」不夠，可以換重一點，或掛到更外圈（半徑大一點）。':' 右邊的「力」太大了，可以換輕一點，或掛到更內圈（半徑小一點）。';c='no'}
+  }else if(ok)party(res==='E'?40:15);
+  say(t,c);refresh();drawRec();drawRule();
+};
+$('#again').onclick=()=>{pin=true;target=0;pred=null;refresh();say('插銷鎖回去了。可以調整砝碼，重新預測再試一次。')};
+$('#clear').onclick=()=>{for(const w of weights)delete place[w.id];changed()};
+$('#calc').onchange=e=>{showCalc=e.target.checked;refresh();drawRec()};
+
+function party(n=60){
+  if(reduce)return;
+  const cs=['#ff4f81','#ffd23f','#4cc9f0','#27b36a','#7b86ff'];
+  for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDelay=Math.random()*.4+'s';document.body.append(d);setTimeout(()=>d.remove(),2200)}
+}
+
+/* 記錄表 */
+const ans={};
+function drawRec(){
+  const b=$('#recBox');
+  if(!records.length){b.innerHTML='<div class="empty">還沒有紀錄。回到「自由探索」或「任務闖關」做一次實驗吧！</div>';return}
+  const nOk=records.filter(r=>r.ok).length,open=ans.q1===2;
+  b.innerHTML=`<p style="font-weight:700">共 ${records.length} 次，預測正確 ${nOk} 次、預測錯誤 ${records.length-nOk} 次。</p>`+
+   (open?'':'<p style="color:var(--mute)">「比較」欄先藏起來：自己比比看左右兩邊的數字，到「歸納規律」答對第 1 題就會揭曉。</p>')+
+   `<div class="scroll"><table class="stack"><thead><tr><th>次</th><th>模式</th><th>左邊 重量×半徑</th><th>比較</th><th>右邊 重量×半徑</th><th>我的預測</th><th>實際結果</th><th>預測對錯</th></tr></thead><tbody>`+
+   records.map(r=>`<tr><td>${r.n}</td><td>${r.mode}</td><td>${r.cl}</td><td style="font-weight:900;font-size:20px;color:${open?'inherit':'var(--mute)'}">${open?(r.L>r.R?'＞':r.L<r.R?'＜':'＝'):'？'}</td><td>${r.cr}</td><td>${r.pred}</td><td class="${r.bal?'bal':''}">${r.res}</td><td style="font-weight:900;color:${r.ok?'var(--green)':'var(--pink)'}">${r.ok?'○ 正確':'✕ 錯誤'}</td></tr>`).join('')+'</tbody></table></div>';
+}
+
+/* 歸納規律 */
+const QS=[
+ {k:'q1',h:'1. 看看記錄表裡「平衡」的那幾次，左右兩邊什麼一樣多？',o:['兩邊砝碼的重量總和一樣','兩邊掛的圈數加起來一樣','兩邊「重量 × 半徑」加起來一樣','兩邊砝碼的個數一樣'],a:2},
+ {k:'q2',h:'2. 左邊 30g 掛在軸的第 1 圈，右邊在輪的第 3 圈要掛多少克才平衡？',o:['10g','20g','30g'],a:0},
+ {k:'q3',h:'3. 左邊 20g 掛在軸上（第 1 圈），右邊用一個 10g 掛在輪上，要掛第幾圈？',o:['第 2 圈','第 3 圈','第 4 圈'],a:0},
+ {k:'q4',h:'4. 重物掛在軸上，用砝碼在輪上拉，平衡時輪上的砝碼會怎樣？',o:['比重物輕，比較省力','比重物重，比較費力','和重物一樣重'],a:0},
+ {k:'q5',h:'5. 重物不變，輪上的砝碼掛到越外圈（輪越大），需要的砝碼會怎樣？',o:['越輕，越省力','越重，越費力','都一樣'],a:0},
+ {k:'q6',h:'6. 下面哪一個工具是「施力在輪上」的輪軸？',o:['轉動門把開門','用剪刀剪紙','坐翹翹板'],a:0}
+];
+function counter(){
+  const r=records.find(r=>r.bal&&r.lw!==r.rw);
+  return r?`看第 ${r.n} 次：左邊共 ${r.lw}g、右邊共 ${r.rw}g，重量不一樣卻平衡了！`:'試試看：左邊 30g 掛軸的第 1 圈、右邊 10g 掛輪的第 3 圈，重量不一樣卻會平衡。';
+}
+function drawRule(){
+  const nb=records.filter(r=>r.bal).length;
+  let h='';
+  if(nb<3)h+=`<div class="lock">先做出至少 3 次「平衡」的實驗再來歸納（目前 ${nb} 次）。你還是可以先試著作答。</div>`;
+  h+=QS.map(q=>{
+    const a=ans[q.k];let fb='';
+    if(a!=null){
+      if(a===q.a)fb=q.k==='q1'?'對！平衡時，左邊的「重量×半徑」總和 ＝ 右邊的「重量×半徑」總和。記錄表的「比較」欄已經打開，回去對照看看。':q.k==='q6'?'答對了！門把的把手是輪、中間的轉軸是軸，手在輪上轉，所以省力。螺絲起子、水龍頭、方向盤也是。':'答對了！';
+      else fb=q.k==='q1'&&a===0?counter():q.k==='q1'?'再看一次記錄表，勾選「重量×半徑」提示比較看看。':q.k==='q6'?'剪刀和翹翹板是槓桿。想想哪一個有「一大一小、一起轉」的圓？':'再算算看：重量 × 半徑，左右要相等。';
+    }
+    return `<div class="q"><h3>${q.h}</h3><div class="opts">`+q.o.map((t,i)=>`<button data-q="${q.k}" data-i="${i}" class="${a===i?(i===q.a?'right':'wrong'):''}">${t}</button>`).join('')+`</div>${fb?`<div class="fb">${fb}</div>`:''}</div>`;
+  }).join('');
+  if(ans.q1===2)h+=`<div class="terms"><h3 style="margin-top:0">把發現寫成輪軸的規律</h3>
+  <p>大的圓叫做<b>輪</b>，中間小的圓叫做<b>軸</b>。輪和軸固定在一起、繞著同一個中心轉動，就是<b>輪軸</b>。掛繩的那一圈到中心的距離，就是<b>半徑</b>。</p>
+  <p>把掛在軸上的砝碼當成要拉起的重物（<b>抗力</b>），掛在輪上的砝碼是我們出的力（<b>施力</b>）。</p>
+  <p style="font-size:22px;font-weight:900;margin:0">輪半徑 × 輪上的施力 ＝ 軸半徑 × 軸上的重量</p>
+  <p>輪半徑比軸半徑大，所以輪上的施力比重物小：<b>施力在輪上可以省力</b>，輪越大越省力。反過來，施力在軸上就會費力，但是輪會轉得比較遠、比較快。</p>
+  <p>生活中的輪軸：門把、螺絲起子、水龍頭、方向盤。</p></div>`;
+  $('#ruleBox').innerHTML=h;
+}
+$('#ruleBox').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-q]');if(!b)return;
+  ans[b.dataset.q]=+b.dataset.i;
+  if(b.dataset.q==='q1'&&ans.q1===2&&!showCalc){showCalc=true;$('#calc').checked=true;refresh()}
+  drawRec();drawRule();
+});
+
+/* 分頁 */
+$('#tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const t=b.dataset.t;
+  document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $('#v-lab').hidden=!(t==='free'||t==='task');$('#v-rec').hidden=t!=='rec';$('#v-rule').hidden=t!=='rule';
+  if(t==='free'&&mode!=='free'){mode='free';for(const w of weights)delete place[w.id];changed()}
+  if(t==='task'&&mode!=='task'){mode='task';goTask(ti)}
+  drawRec();drawRule();
+});
+
+refresh();drawRec();drawRule();requestAnimationFrame(frame);
+}
+</script>
+<script>
+/* 按「放開插銷」時，把器材捲回畫面中間 */
+{const go=document.getElementById('go'),scn=document.querySelector('.scene');
+if(go&&scn)go.addEventListener('click',()=>{
+  const r=scn.getBoundingClientRect(),h=innerHeight;
+  if(r.top>=0&&r.bottom<=h)return;
+  const top=r.height<h?scrollY+r.top-(h-r.height)/2:scrollY+r.top-8;
+  scrollTo({top:Math.max(0,top),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+});}
+</script>
+<style id="theme">
+/* ===== 統一配色：背景清新綠白；按鈕只用粉橘（主要動作）、粉紅（選中、全部取下）、淺黃（一般選項） ===== */
+:root{--bg:light-dark(#f3fbf5,#132019);--card:light-dark(#fff,#1b2a22);--line:light-dark(#cfe9d8,#2e4a3a);--mute:light-dark(#4f6b5b,#a9c4b4);
+--peach:#ffb48f;--peachD:#e0835a;--pk:#ffa9c0;--pkD:#de6a8c;--lemon:#ffeea8;--lemonD:#e0c25a;--bink:#3b2414;--gdeep:light-dark(#1f6b45,#9fe0b8)}
+button:focus-visible{outline:3px solid #1f8a55}
+header{background:light-dark(#dff4e6,#173326);color:var(--gdeep);border-bottom:3px solid #9fd9b4}
+/* 實驗頁內頁籤：一條細的切換列，選中＝粉紅 */
+nav{background:light-dark(#fff,#1b2a22);border-color:#9fd9b4}
+nav button,nav button[data-t]{--c:var(--gdeep);color:var(--gdeep)}
+nav button[aria-selected=true]{background:var(--pk);color:var(--bink);box-shadow:inset 0 0 0 2px var(--pkD)}
+/* 一般選項＝淺黃 */
+.preds button,.ghost,.opts button,.zoombar #zreset,.modes button,.hb button,.targets button,#tLoad,#tPull{background:var(--lemon);color:var(--bink);box-shadow:inset 0 0 0 2px var(--lemonD)}
+.hb button small{color:#b0234f}
+/* 輪軸的「軸／輪」顏色有教學意義，保留 */
+.hb button.ax{background:#ffd7b8}.hb button.wh{background:#d7dbff}
+/* 選中＝粉紅 */
+.preds button[aria-pressed=true],.modes button[aria-pressed=true]{background:var(--pk);color:var(--bink);font-weight:900;box-shadow:inset 0 0 0 3px var(--pkD)}
+.holes.armed .hb button:not(:disabled),.targets.armed button:not(:disabled){background:var(--pk);color:var(--bink);box-shadow:inset 0 0 0 3px var(--pkD)}
+.holes.armed .hb button small{color:var(--bink)}
+.chip.sel{outline-color:var(--pkD)}
+/* 主要動作＝粉橘 */
+#go,.zoombar button,#again,#next:not(.ghost),#restart{background:var(--peach)!important;color:var(--bink)!important;font-weight:900;box-shadow:0 4px 0 var(--peachD)}
+#go:disabled,.zoombar button:disabled{background:#e6e6df!important;color:#77776f!important;box-shadow:none}
+.zoombar #zreset{background:var(--lemon)!important;box-shadow:inset 0 0 0 2px var(--lemonD)}
+/* 全部取下＝粉紅大按鈕 */
+#clear,#off{background:var(--pk);color:var(--bink);box-shadow:0 4px 0 var(--pkD)}
+#clear::before{color:#b0234f}
+#clear:active{box-shadow:0 1px 0 var(--pkD)}
+/* 區塊底色：綠白 */
+.scene{background:linear-gradient(#e4f6ea,#fbfefc 70%);border-color:#a8dcbb}
+.taskcard{background:#fff3f6;border-color:var(--pkD)}
+.taskcard b{color:#b0234f}
+#msg{background:light-dark(#fff,#1b2a22);border:2px solid var(--line)}
+th{background:light-dark(#d8f2e1,#1f3a2b);color:var(--gdeep)}
+.terms{background:light-dark(#eefaf2,#1b2a22);border-color:#a8dcbb}
+.terms b{color:var(--gdeep)}
+.lock{background:light-dark(#fffbe3,#2c2a1c)}
+</style>
+</body>
+</html>
